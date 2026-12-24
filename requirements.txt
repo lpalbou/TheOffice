@@ -1,0 +1,5 @@
+# The AbstractCore release the office is tested with. 2.43.1 is the first whose command sandbox starts a Python that is
+# reached through links (a uv or pyenv venv) and whose web_search leaves out results without a usable URL.
+abstractcore==2.43.1
+
+pyte>=0.8.2,<0.9

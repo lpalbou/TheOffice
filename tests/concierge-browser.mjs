@@ -1,0 +1,124 @@
+import {openOffice} from './office-views.mjs';
+import {chromium} from 'playwright';
+import {spawn} from 'node:child_process';
+import assert from 'node:assert/strict';
+
+const fixture=spawn('.venv/bin/python',['tests/serve_concierge_fixture.py'],{stdio:['ignore','pipe','inherit']});
+let browser;
+try{
+ const port=await new Promise((resolve,reject)=>{fixture.stdout.once('data',b=>resolve(Number(b.toString())));fixture.once('exit',()=>reject(Error('Fixture exited')));});
+ const base=`http://127.0.0.1:${port}`;
+ browser=await chromium.launch({channel:'chrome',headless:true});
+ const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{window.__officeSpatialTest={};sessionStorage.setItem('office-concierge-session','00000000000000000000000000000000');localStorage.setItem('office-workspace','collapsed');});
+ await page.goto(base);
+ const greeting=await page.evaluate(async()=>{
+  const THREE=await import('three'),{createOfficeBuilding}=await import('/static/office-building.js');
+  const building=createOfficeBuilding(new THREE.Scene()),floor={id:'floor-1',name:'Floor 1',theme:'atelier',stats:{attention:4}};
+  building.sync(floor,[],true,[floor],{},[]);const camera=new THREE.PerspectiveCamera(),samples=[];
+  for(let i=0;i<20;i++){building.sync(floor,[],true,[floor],{},[]);building.frame(i*100,.1,{camera});samples.push(building.clerk.userData.motionRig.attention);}
+  building.greetClerk();let maximum=0;for(let i=0;i<30;i++){building.sync(floor,[],true,[floor],{},[]);building.frame(i*100,.1,{camera});maximum=Math.max(maximum,building.clerk.userData.motionRig.attention);}
+  let later=0;for(let i=0;i<100;i++){building.sync(floor,[],true,[floor],{},[]);building.frame(i*100,.1,{camera});later=Math.max(later,building.clerk.userData.motionRig.attention);}
+  building.greetClerk();let again=0;for(let i=0;i<20;i++){building.frame(i*100,.1,{camera});again=Math.max(again,building.clerk.userData.motionRig.attention);}
+  return {initial:Math.max(...samples),maximum,later,again};
+ });
+ assert(greeting.initial===0&&greeting.maximum>.9&&greeting.later<.01&&greeting.again>.9,JSON.stringify(greeting));
+ const activities=await page.evaluate(async()=>{const THREE=await import('three'),{createOfficeBuilding}=await import('/static/office-building.js'),building=createOfficeBuilding(new THREE.Scene()),floor={id:'floor-1',name:'Floor 1',stats:{}},random=Math.random;building.sync(floor,[],true,[floor],{},[]);const seen=new Set();try{Math.random=()=>.9;for(let i=0;i<1000;i++){building.frame(i*100,.1,{});seen.add(building.clerk.userData.activity);}}finally{Math.random=random;}return [...seen];});
+ assert(activities.includes('walk')&&activities.includes('pause')&&activities.includes('work'),'concierge walks, pauses and works at the computer');
+ await openOffice(page);
+ const clickClerk=async()=>{const point=await page.evaluate(async()=>{const THREE=await import('three'),t=window.__officeSpatialTest,clerk=t.officeBuilding.clerk,p=clerk.localToWorld(new THREE.Vector3(0,1.9,.2)).project(t.camera.camera),r=document.querySelector('canvas').getBoundingClientRect();return {x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};});await page.mouse.click(point.x,point.y);await page.locator('#concierge-directory').waitFor();};
+ const openReception=async()=>{await page.locator('#office-reception').click();await page.waitForTimeout(1400);assert.equal(await page.locator('#office-place-view').count(),0);assert(await page.locator('#workspace').isHidden());await clickClerk();};
+ await openReception();
+ assert(await page.locator('#room-settings').isHidden(),'project room settings are hidden at reception');
+ assert(await page.evaluate(()=>{const t=window.__officeSpatialTest;let roofVisible=false;t.officeBuilding.group.traverse(o=>{const p=o.geometry?.parameters;if(p?.width===23&&p.height===.16&&p.depth===17&&o.visible)roofVisible=true;});return t.camera.controls.enabled&&!roofVisible;}),'reception uses shared orbit controls without a roof');
+ await page.waitForTimeout(1200);
+ await page.locator('#close-chat').click();
+ await page.mouse.move(10,250);
+ const startX=await page.evaluate(()=>window.__officeSpatialTest.officeBuilding.clerk.position.x);
+ await page.waitForFunction(x=>Math.abs(window.__officeSpatialTest.officeBuilding.clerk.position.x-x)>.2,startX,{timeout:10000});
+ const walkX=await page.evaluate(()=>window.__officeSpatialTest.officeBuilding.clerk.position.x);assert(Math.abs(walkX)<=2.11,'concierge stays behind the desk');
+ await page.evaluate(()=>{const t=window.__officeSpatialTest;t.camera.camera.position.x+=1.5;t.camera.controls.target.x+=1.5;t.camera.camera.lookAt(t.camera.controls.target);t.officeBuilding.clerk.rotation.y=-1.4;});
+ const hover=await page.evaluate(async()=>{const THREE=await import('three'),t=window.__officeSpatialTest,p=t.officeBuilding.clerk.localToWorld(new THREE.Vector3(0,1.9,.15)).project(t.camera.camera),r=document.querySelector('canvas').getBoundingClientRect();return {x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};});
+ await page.mouse.move(hover.x,hover.y);await page.waitForFunction(()=>window.__officeSpatialTest.officeBuilding.clerk.userData.hovered,{timeout:5000});
+ await page.waitForTimeout(700);
+ const facing=await page.evaluate(()=>{const t=window.__officeSpatialTest,c=t.officeBuilding.clerk,local=c.parent.worldToLocal(t.camera.camera.position.clone()),desired=Math.atan2(local.x-c.position.x,local.z-c.position.z);return Math.abs(Math.atan2(Math.sin(desired-c.rotation.y),Math.cos(desired-c.rotation.y)));});
+ assert(facing<.12,'hovered concierge faces the camera');
+ await page.mouse.move(10,250);
+ const before=await page.evaluate(()=>({position:window.__officeSpatialTest.camera.camera.position.toArray(),target:window.__officeSpatialTest.camera.controls.target.toArray()}));
+ await page.mouse.move(350,250);await page.mouse.down();await page.mouse.move(430,250,{steps:8});await page.mouse.up();await page.waitForTimeout(500);
+ const after=await page.evaluate(()=>({position:window.__officeSpatialTest.camera.camera.position.toArray(),target:window.__officeSpatialTest.camera.controls.target.toArray()}));
+ assert(Math.hypot(...after.position.map((v,i)=>v-before.position[i]))>.1,'left orbits the concierge');
+ const radius=({position,target})=>Math.hypot(...position.map((v,i)=>v-target[i]));assert(Math.abs(radius(after)-radius(before))<.03,'orbit keeps the same distance');
+ const theta=s=>Math.atan2(s.position[0]-s.target[0],s.position[2]-s.target[2]);assert(Math.atan2(Math.sin(theta(after)-theta(before)),Math.cos(theta(after)-theta(before)))<0,'drag direction matches teammate orbit controls');
+ await page.locator('#office-reception').click();await page.waitForTimeout(1400);await clickClerk();
+ assert.equal(await page.locator('#chat').evaluate(e=>e.parentElement.id),'workspace');
+ assert(await page.locator('#room-panel').isHidden(),'room workspace is replaced by the concierge');
+ assert(await page.locator('#workspace-toggle').isHidden());
+ const boxes=await page.locator('#chat .chat-icons button:visible').evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect();return {w:r.width,h:r.height};}));
+ assert.equal(boxes.length,4);for(const box of boxes){assert(box.w>=30&&box.w<=34&&box.h>=30&&box.h<=34,JSON.stringify(boxes));}
+ const beforeDock=await page.locator('#chat').boundingBox();
+ await page.evaluate(()=>window.__officeSpatialTest.officeBuilding.greetClerk());await page.waitForTimeout(1200);
+ const walkingStart=await page.evaluate(()=>window.__officeSpatialTest.officeBuilding.clerk.position.x);
+ await page.mouse.move(20,300);await page.waitForFunction(x=>Math.abs(window.__officeSpatialTest.officeBuilding.clerk.position.x-x)>.15,walkingStart,{timeout:12000});
+ const afterDock=await page.locator('#chat').boundingBox();
+ assert(Math.abs(beforeDock.x-afterDock.x)<1&&Math.abs(beforeDock.y-afterDock.y)<1,'sidebar stays fixed as the concierge moves');
+ assert(await page.locator('#concierge-directory').getAttribute('aria-label')==='Explore projects');
+
+ assert.equal(await page.locator('#chat-name').textContent(),'Concierge');
+ assert(await page.locator('#tools').isHidden());
+ assert(await page.locator('#profile').isVisible());
+ assert(await page.locator('#chat-form .attachment-tray').isHidden());
+ await page.locator('#profile').click();
+ await page.getByRole('heading',{name:'Concierge profile',exact:true}).waitFor();
+ await page.locator('#role').fill('Office guide');
+ await page.locator('#concierge-turn-limit').fill('21');
+ await page.locator('#save-concierge-profile').click();
+ await page.waitForFunction(()=>!document.getElementById('modal').open);
+ assert.equal((await(await page.request.get(base+'/api/concierge-profile')).json()).turn_limit,21);
+ assert.equal(await page.locator('#chat-role').textContent(),'Office guide');
+ await page.locator('#chat-input').fill('Stop test');
+ await page.locator('#chat-form button.primary').click();
+ await page.locator('#chat-activity').getByText(/step 1 of 21/i).waitFor();
+ await page.locator('#stop-run').click();
+ await page.locator('#chat-activity').getByText(/stopped/i).waitFor();
+ await page.waitForFunction(()=>!document.querySelector('#chat-input')?.disabled);
+ await page.locator('#concierge-new').click();
+ await page.locator('#chat-input').fill('What happened to the orbital project?');
+ await page.locator('#chat-form button.primary').click();
+ await page.locator('#concierge-log').getByText(/navigation blocker/).waitFor();
+ const conciergeSession=await page.evaluate(()=>sessionStorage.getItem('office-concierge-session'));
+ assert.equal((await(await page.request.get(base+'/api/concierge?session_id='+conciergeSession)).json()).visitor_floor.id,'floor-1');
+ assert.equal(await page.locator('#concierge-log .chat-entry.agent .role').first().textContent(),'Office guide');
+ assert(await page.locator('#concierge-log .chat-entry.user').count());
+ assert(await page.locator('#concierge-log .chat-entry.agent').count());
+ await page.screenshot({path:'/tmp/concierge-anchored.png'});
+ await page.setViewportSize({width:390,height:844});
+ const mobile=await page.locator('#chat').boundingBox(),mobileIcons=await page.locator('#chat .chat-icons button:visible').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right};}));
+ assert(mobile.x>=0&&mobile.x+mobile.width<=390&&mobile.y+mobile.height<=844,'concierge panel fits the phone viewport');
+ assert(mobileIcons.every(r=>r.left>=0&&r.right<=390),'phone header actions fit');
+ assert(await page.locator('#chat-input').isVisible());
+ await page.screenshot({path:'/tmp/concierge-sidebar-mobile.png'});
+ await page.setViewportSize({width:1280,height:1000});
+ await page.waitForFunction(()=>!document.querySelector('#chat-input')?.disabled);
+ await page.locator('#concierge-sources summary').click();
+ assert.match(await page.locator('#concierge-sources').innerText(),/Archived|closed/);
+ await page.locator('#chat-input').fill('And that same project?');
+ await page.locator('#chat-input').press('Enter');
+ await page.locator('#concierge-log').getByText('The same project has a navigation blocker.').waitFor();
+ await page.locator('#close-chat').click();
+ await clickClerk();
+ await page.locator('#concierge-log').getByText('The same project has a navigation blocker.').waitFor();
+ await page.locator('#concierge-directory').click();
+ await page.locator('#reception-query').fill('Orbital');
+ await page.locator('.directory-room').filter({hasText:'Orbital archive'}).waitFor();
+ await page.getByRole('button',{name:'Close dialog',exact:true}).click();
+ await page.locator('#chat-input').focus();await page.locator('#chat-input').press('Escape');
+ assert(await page.locator('#chat').isHidden(),'Escape returns to the overview even when the composer is focused');assert(await page.locator('#workspace').isVisible());assert(await page.locator('#workspace').evaluate(e=>e.classList.contains('collapsed')),'workspace preference is restored');assert.equal(await page.locator('#chat').evaluate(e=>e.parentElement.id),'world');
+ assert(await page.locator('#room-settings').isVisible(),'room settings return when leaving reception');
+ assert.deepEqual(errors,[]);
+ console.log('PASS fixed concierge sidebar, consistent icons, workspace restoration, walking, hover, chat and directory');
+}finally{
+ fixture.kill();
+ await browser?.close();
+}

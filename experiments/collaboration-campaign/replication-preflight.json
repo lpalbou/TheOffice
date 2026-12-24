@@ -1,0 +1,406 @@
+{
+  "scope": "Common environment evidence only, not a product implementation or product acceptance. Same evidence supplied to every treatment.",
+  "terminal_preflight": {
+    "recorded_at": "2026-11-14T17:25:32.991306+00:00",
+    "inference_calls": 0,
+    "rust_widget_version": "0.8.0",
+    "fixture_sha256": "3f532f3069fea49f5cedf64034f22b360beaf18da98dd94dd958f425b8212d53",
+    "fixture_source": "use abstracttui::prelude::*;\nfn main() -> abstracttui::base::Result<()> {\n    if !abstracttui::term::have_tty() { panic!(\"Interactive terminal required\"); }\n    let mut app = App::new(Size::new(88, 30));\n    let quit = app.quitter();\n    app.mount(move |cx| {\n        let messages = cx.signal(vec![ChatMessage::assistant(\"PREFLIGHT READY. Type into the focused composer; Enter submits; Ctrl+Q quits.\")]);\n        let draft = cx.signal(String::new());\n        Element::new().style(LayoutStyle::column().grow(1.0).padding(Edges::all(1)))\n            .shortcut(KeyChord::ctrl(Key::Char('q')), move |_| quit.quit())\n            .child(ChatPanel::new(draft, move || messages.get(), move |question| {\n                messages.update(|m| m.push(ChatMessage::assistant(\n                    if question == \"focus-and-submit\" { \"SUBMISSION CONFIRMED\" } else { \"UNEXPECTED INPUT\" })));\n                draft.set(String::new());\n            }).assistant_label(\"Environment probe\").view(cx)).build()\n    })?;\n    app.run()\n}\n",
+    "terminal_actions": [
+      {
+        "action": "wait_for",
+        "text": "PREFLIGHT READY",
+        "timeout": 15
+      },
+      {
+        "action": "send",
+        "text": "focus-and-submit"
+      },
+      {
+        "action": "assert_screen",
+        "text": "focus-and-submit"
+      },
+      {
+        "action": "press",
+        "key": "Enter"
+      },
+      {
+        "action": "wait_for",
+        "text": "SUBMISSION CONFIRMED",
+        "timeout": 15
+      },
+      {
+        "action": "assert_screen",
+        "text": "SUBMISSION CONFIRMED"
+      },
+      {
+        "action": "send",
+        "text": "\u0011"
+      },
+      {
+        "action": "wait_exit",
+        "timeout": 10
+      }
+    ],
+    "sdk_import": {
+      "command": "python3 probe.py",
+      "timeout_s": 45,
+      "network_enabled": false,
+      "environment": {},
+      "environment_variable_names": [],
+      "infrastructure_cached": false,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.53,
+      "stdout": "{\"abstractcore\": \"2.35.0\", \"create_llm_signature\": \"(provider: str, model: Optional[str] = None, **kwargs) -> abstractcore.core.interface.AbstractCoreInterface\", \"generate_signature\": \"(self, *args, **kwargs)\"}\nSDK IMPORT READY\n",
+      "stderr": "",
+      "sandbox": "macOS sandbox-exec",
+      "launch_failed": false,
+      "files": [],
+      "passed": true,
+      "expected_exit": 0,
+      "expected_output": "SDK IMPORT READY"
+    },
+    "rust_tui": {
+      "command": "target/debug/office-environment-preflight",
+      "timeout_s": 60,
+      "network_enabled": true,
+      "environment": {
+        "toolchain": "cargo --version"
+      },
+      "environment_variable_names": [],
+      "infrastructure_cached": false,
+      "preflight": {
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 0.27,
+        "stdout": "cargo 1.99.1 (5f94df478 2026-08-27)\n",
+        "stderr": "",
+        "sandbox": "macOS sandbox-exec",
+        "launch_failed": false
+      },
+      "build": {
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 6.96,
+        "stdout": "",
+        "stderr": "    Updating crates.io index\n     Locking 8 packages to highest compatible versions\n Downloading crates ...\n  Downloaded adler2 v2.0.1\n  Downloaded unicode-width v0.2.3\n  Downloaded miniz_oxide v0.9.1\n  Downloaded unicode-segmentation v1.13.3\n  Downloaded libc v0.2.191\n  Downloaded abstracttui v0.8.0\n   Compiling libc v0.2.191\n   Compiling adler2 v2.0.1\n   Compiling unicode-segmentation v1.13.3\n   Compiling unicode-width v0.2.3\n   Compiling miniz_oxide v0.9.1\n   Compiling abstracttui v0.8.0\n   Compiling office-environment-preflight v0.1.0 (/private/var/folders/2n/0v7_ckq916q9s57rj5kymkj40000gn/T/office-common-preflight-621t5a3p/.runs/4296acfac8cd408c8c93b614c4315a03)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.67s\n",
+        "sandbox": "macOS sandbox-exec",
+        "launch_failed": false,
+        "command": "cargo build"
+      },
+      "exit_code": 0,
+      "exit_code_before_cleanup": 0,
+      "runner_terminated": false,
+      "termination_origin": "process_exit",
+      "timed_out": false,
+      "duration_s": 0.42,
+      "stdout": "\u001b[?1049h\u001b[?25l\u001b[?1003h\u001b[?1006h\u001b[?2004h\u001b[?1004h\u001b[?u\u001b[?2026$p\u001b[?1016$p\u001b[>0q\u001b[?1;1;0S\u001b[16t\u001b_Gi=4242,s=1,v=1,a=q,t=d,f=24;AAAA\u001b\\\u001b[c\u001b[H\u001b[0;38;5;255;48;5;234m                                                                                                    \u001b[2;1H \u001b[48;5;23m \u001b[1mEnvironment probe\u001b[22m                                                             \u001b[48;5;234m                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[3;1H \u001b[48;5;23m PREFLIGHT READY. Type into the focused composer; Enter submits; Ctrl+Q quits. \u001b[48;5;234m                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[4;1H \u001b[48;5;23m                                                                               \u001b[48;5;234m                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[5;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[6;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[7;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[8;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[9;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[10;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[11;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[12;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[13;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[14;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[15;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[16;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[17;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[18;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[19;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[20;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[21;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[22;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[23;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[24;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[25;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[26;1H                                                                                                    \u001b[27;1H \u001b[38;5;167;48;5;235m\u2590\u001b[38;5;255m \u001b[38;5;235;48;5;167m \u001b[38;5;241;48;5;235mWrite a message\u2026\u001b[27;21H\u001b[38;5;255m                                                                              \u001b[38;5;167m\u258c\u001b[38;5;255;48;5;234m \u001b[28;1H                                                                                                    \u001b[29;1H \u001b[48;5;23m Send \u001b[48;5;234m                                                                                             \u001b[30;1H                                                                                                    \u001b[0m\u001b[30;1H\u001b[27;4H\u001b[38;5;255;48;5;235mfocus-and-submit\u001b[38;5;235;48;5;167m \u001b[0m\u001b[30;1H\u001b[6;2H\u001b[38;5;255;48;5;23m \u001b[1mEnvironment probe\u001b[22m    \u001b[7;2H SUBMISSION CONFIRMED \u001b[8;2H                      \u001b[27;4H\u001b[38;5;235;48;5;167m \u001b[38;5;241;48;5;235mWrite a message\u2026\u001b[0m\u001b[30;1H\u001b[?1004l\u001b[?2004l\u001b[?1006l\u001b[?1003l\u001b[?2026l\u001b[0m\u001b[?25h\u001b[?1049l",
+      "stderr": "",
+      "terminal": {
+        "rows": 30,
+        "cols": 100,
+        "screen": "                                                                                                    \n  Environment probe                                                                                 \n  PREFLIGHT READY. Type into the focused composer; Enter submits; Ctrl+Q quits.                     \n                                                                                                    \n                                                                                                    \n  Environment probe                                                                                 \n  SUBMISSION CONFIRMED                                                                              \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n \u2590  Write a message\u2026                                                                              \u258c \n                                                                                                    \n  Send",
+        "transcript": "\u001b[?1049h\u001b[?25l\u001b[?1003h\u001b[?1006h\u001b[?2004h\u001b[?1004h\u001b[?u\u001b[?2026$p\u001b[?1016$p\u001b[>0q\u001b[?1;1;0S\u001b[16t\u001b_Gi=4242,s=1,v=1,a=q,t=d,f=24;AAAA\u001b\\\u001b[c\u001b[H\u001b[0;38;5;255;48;5;234m                                                                                                    \u001b[2;1H \u001b[48;5;23m \u001b[1mEnvironment probe\u001b[22m                                                             \u001b[48;5;234m                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[3;1H \u001b[48;5;23m PREFLIGHT READY. Type into the focused composer; Enter submits; Ctrl+Q quits. \u001b[48;5;234m                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[4;1H \u001b[48;5;23m                                                                               \u001b[48;5;234m                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[5;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[6;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[7;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[8;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[9;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[10;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[11;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[12;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[13;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[14;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[15;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[16;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[17;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[18;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[19;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[20;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[21;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[22;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[23;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[24;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[25;1H                                                                                                  \u001b[38;5;235;48;5;235m \u001b[38;5;255;48;5;234m \u001b[26;1H                                                                                                    \u001b[27;1H \u001b[38;5;167;48;5;235m\u2590\u001b[38;5;255m \u001b[38;5;235;48;5;167m \u001b[38;5;241;48;5;235mWrite a message\u2026\u001b[27;21H\u001b[38;5;255m                                                                              \u001b[38;5;167m\u258c\u001b[38;5;255;48;5;234m \u001b[28;1H                                                                                                    \u001b[29;1H \u001b[48;5;23m Send \u001b[48;5;234m                                                                                             \u001b[30;1H                                                                                                    \u001b[0m\u001b[30;1H\u001b[27;4H\u001b[38;5;255;48;5;235mfocus-and-submit\u001b[38;5;235;48;5;167m \u001b[0m\u001b[30;1H\u001b[6;2H\u001b[38;5;255;48;5;23m \u001b[1mEnvironment probe\u001b[22m    \u001b[7;2H SUBMISSION CONFIRMED \u001b[8;2H                      \u001b[27;4H\u001b[38;5;235;48;5;167m \u001b[38;5;241;48;5;235mWrite a message\u2026\u001b[0m\u001b[30;1H\u001b[?1004l\u001b[?2004l\u001b[?1006l\u001b[?1003l\u001b[?2026l\u001b[0m\u001b[?25h\u001b[?1049l",
+        "assertions": [
+          {
+            "text": "focus-and-submit",
+            "passed": true,
+            "after_input": true,
+            "matches_prior_input": true
+          },
+          {
+            "text": "SUBMISSION CONFIRMED",
+            "passed": true,
+            "after_input": true,
+            "matches_prior_input": false
+          }
+        ],
+        "steps": [
+          {
+            "action": "wait_for",
+            "passed": true
+          },
+          {
+            "action": "send",
+            "passed": true
+          },
+          {
+            "action": "assert_screen",
+            "passed": true
+          },
+          {
+            "action": "press",
+            "passed": true,
+            "key": "Enter"
+          },
+          {
+            "action": "wait_for",
+            "passed": true
+          },
+          {
+            "action": "assert_screen",
+            "passed": true
+          },
+          {
+            "action": "send",
+            "passed": true
+          },
+          {
+            "action": "wait_exit",
+            "passed": true
+          }
+        ],
+        "failed_action": null,
+        "input_only_assertions": false,
+        "sent_enter": true,
+        "literal_enter_escape": false,
+        "observation_note": ""
+      },
+      "sandbox": "macOS sandbox-exec",
+      "launch_failed": false,
+      "files": [],
+      "passed": true,
+      "expected_exit": 0
+    },
+    "scope": "Shared environment only: fresh compilation, real PTY, initial focus, text input, actual Enter callback and clean quit. No provider or product acceptance claims."
+  },
+  "sdk_provider_preflight": {
+    "created": "2026-11-14T17:29:21.885351+00:00",
+    "endpoint": "AIRelays",
+    "model": "gpt-6-luna",
+    "maximum_actual_calls": 2,
+    "common_environment_only": true,
+    "room_mutations": false,
+    "tests": [
+      {
+        "mode": "nonstream",
+        "sdk_version": "2.35.0",
+        "sdk_factory_path": "<office>/.venv/lib/python3.12/site-packages/abstractcore/core/factory.py",
+        "stream": false,
+        "expected": "READY",
+        "requested_output_tokens": 128,
+        "retries": 1,
+        "validate_model": false,
+        "sdk_usage": {
+          "input_tokens": 16,
+          "output_tokens": 5,
+          "total_tokens": 21,
+          "prompt_tokens": 16,
+          "completion_tokens": 5,
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "cached_input_tokens": 0
+        },
+        "response": "READY",
+        "passed": true,
+        "duration_seconds": 1.317738,
+        "sandbox": "macOS sandbox-exec",
+        "process_exit": 0,
+        "timed_out": false,
+        "failure_class": null
+      },
+      {
+        "mode": "stream",
+        "sdk_version": "2.35.0",
+        "sdk_factory_path": "<office>/.venv/lib/python3.12/site-packages/abstractcore/core/factory.py",
+        "stream": true,
+        "expected": "alpha beta gamma delta epsilon zeta eta theta iota kappa",
+        "requested_output_tokens": 128,
+        "retries": 1,
+        "validate_model": false,
+        "content_chunks": 13,
+        "first_content_monotonic": 690497.899582583,
+        "last_content_monotonic": 690498.01219075,
+        "first_content_seconds": 1.149701,
+        "response": "alpha beta gamma delta epsilon zeta eta theta iota kappa",
+        "passed": true,
+        "duration_seconds": 1.315173,
+        "sandbox": "macOS sandbox-exec",
+        "process_exit": 0,
+        "timed_out": false,
+        "failure_class": null,
+        "first_content_before_upstream_completion": true
+      }
+    ],
+    "observations": [
+      {
+        "streamed": false,
+        "model": "gpt-6-luna",
+        "actual_output_cap": 128,
+        "reasoning_effort": "none",
+        "usage": {
+          "prompt_tokens": 16,
+          "completion_tokens": 5,
+          "total_tokens": 21,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "response_sha256": "ba3621bdb686a539ca27ad2f4cf032c9ce10436050bce9c4ccccda048c299520",
+        "upstream_complete_monotonic": 690496.2251445
+      },
+      {
+        "streamed": true,
+        "model": "gpt-6-luna",
+        "actual_output_cap": 128,
+        "reasoning_effort": "none",
+        "usage": {
+          "prompt_tokens": 28,
+          "completion_tokens": 17,
+          "total_tokens": 45,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0
+          }
+        },
+        "response_sha256": "ea08b4302043b99139b50c5772aa891381acab8b1ce00a21806523a3316d6c1c",
+        "upstream_complete_monotonic": 690498.226539375
+      }
+    ],
+    "limitations": [
+      "Explicit model and validate_model=False: proxy intentionally does not provide /models discovery.",
+      "This verifies SDK transport; it is not product/TUI acceptance."
+    ],
+    "admitted_calls": 2,
+    "budget": {
+      "limits": {
+        "input_tokens": 500000,
+        "output_tokens": 20000
+      },
+      "charged": {
+        "input_tokens": 44,
+        "output_tokens": 22
+      },
+      "outstanding": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "missing_usage_calls": 0,
+      "reserved": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "remaining": {
+        "input_tokens": 499956,
+        "output_tokens": 19978
+      },
+      "hold_reason": null,
+      "outstanding_calls": 0
+    },
+    "gate_reason": null,
+    "sdk_usage_example": "import json\nfrom pathlib import Path\nfrom abstractcore import create_llm\nfrom abstractcore.core.retry import RetryConfig\n\n# Read the room's private application proxy configuration; never hardcode keys.\ncfg = json.loads(Path(\"references/application-endpoint.json\").read_text())\nllm = create_llm(\n    \"openai-compatible\", model=\"gpt-6-luna\",\n    base_url=cfg[\"base_url\"], api_key=cfg[\"api_key\"],\n    validate_model=False, execute_tools=False,\n    supports_chat_template_kwargs=False,\n    timeout=60, retry_config=RetryConfig.single_attempt(),\n)\n\n# Nonstreaming example (one provider request):\nresponse = llm.generate(\"Reply with exactly: READY\", max_output_tokens=128, thinking=False)\nprint(response.content)\n\n# Streaming alternative (one provider request, not an automatic follow-up):\nfor part in llm.generate(\n    \"Reply with exactly: alpha beta gamma delta epsilon zeta eta theta iota kappa\",\n    stream=True, max_output_tokens=128, thinking=False,\n):\n    if part.content:\n        print(part.content, end=\"\", flush=True)\n",
+    "example_notes": [
+      "This common preflight already passed. Repeating it is not required unless the environment changes; implement the actual product journey next.",
+      "Explicit model with validate_model=False is required because the metered application proxy does not expose /models discovery.",
+      "The 128-token output limit and 60-second timeout are choices for these tiny preflight examples, not product-level limits.",
+      "Use one example at a time. RetryConfig.single_attempt disables automatic SDK retries.",
+      "The example fixture reads references/application-endpoint.json; the isolated preflight used equivalent private temporary fixture.json configuration.",
+      "A successful SDK transport check does not establish TUI integration, tool execution or full product acceptance."
+    ]
+  },
+  "network_note": "Fresh sandbox Cargo homes need a declared dependency-network build; old temporary cache paths are not durable. Proxy supports only chat/completions; explicit SDK model with validate_model=False is verified. Only supplied application proxy may be used for inference.",
+  "asynchronous_lifecycle": {
+    "recorded_at": "2026-11-14T18:27:37.273338+00:00",
+    "inference_calls": 0,
+    "version": "abstracttui=0.8.0",
+    "fixture_source": "use abstracttui::prelude::*;\nuse std::{cell::RefCell, rc::Rc, sync::mpsc, thread, time::{Duration, Instant}, fs::OpenOptions, io::Write};\nfn record(text: &str, elapsed: u128) {\n    let mut file=OpenOptions::new().create(true).append(true).open(\"worker-observations.txt\").unwrap();\n    writeln!(file,\"{} {}ms\",text,elapsed).unwrap();\n}\nfn main() -> abstracttui::base::Result<()> {\n    let unbound=std::env::args().any(|a|a==\"--unbound\");\n    let mut app=App::new(Size::new(88,30)); let quit=app.quitter();\n    app.mount(move |cx| {\n        let (tx,events)=channel_source::<String>(cx);\n        let (raw_tx,raw_rx)=mpsc::channel::<String>();\n        let cached=Rc::new(RefCell::new(Vec::<String>::new()));\n        let draft=cx.signal(String::new());\n        Element::new().style(LayoutStyle::column().grow(1.0).padding(Edges::all(1)))\n            .shortcut(KeyChord::ctrl(Key::Char('q')),move |_|quit.quit())\n            .child(ChatPanel::new(draft,move || {\n                let mut all=vec![ChatMessage::assistant(\"ASYNC PREFLIGHT READY\")];\n                if unbound {\n                    cached.borrow_mut().extend(raw_rx.try_iter());\n                    all.extend(cached.borrow().iter().map(|s|ChatMessage::assistant(s)));\n                } else { all.extend(events.get().iter().map(|s|ChatMessage::assistant(s))); }\n                all\n            },move |question| {\n                if question!=\"begin-stream-probe\" { return; }\n                let tx=tx.clone();let raw_tx=raw_tx.clone();\n                thread::spawn(move || {\n                    let start=Instant::now();\n                    for text in [\"BACKGROUND FIRST CHUNK\",\"BACKGROUND SECOND CHUNK\"] {\n                        thread::sleep(Duration::from_millis(900));\n                        if unbound {raw_tx.send(text.to_string()).unwrap();}else{tx.send(text.to_string());}\n                        record(text,start.elapsed().as_millis());\n                    }\n                });\n                draft.set(String::new());\n            }).assistant_label(\"Delayed source probe\").view(cx)).build()\n    })?;\n    app.run()\n}\n",
+    "fixture_sha256": "58c7d524a519e25e11027af667e2ca43a75442a3a146509a5ee1905cff56c28a",
+    "terminal_actions": [
+      {
+        "action": "wait_for",
+        "text": "ASYNC PREFLIGHT READY",
+        "timeout": 10
+      },
+      {
+        "action": "send",
+        "text": "begin-stream-probe"
+      },
+      {
+        "action": "press",
+        "key": "Enter"
+      },
+      {
+        "action": "wait_for",
+        "text": "BACKGROUND FIRST CHUNK",
+        "timeout": 5
+      },
+      {
+        "action": "assert_screen",
+        "text": "BACKGROUND FIRST CHUNK"
+      },
+      {
+        "action": "wait_for",
+        "text": "BACKGROUND SECOND CHUNK",
+        "timeout": 5
+      },
+      {
+        "action": "assert_screen",
+        "text": "BACKGROUND SECOND CHUNK"
+      },
+      {
+        "action": "press",
+        "key": "Ctrl+Q"
+      },
+      {
+        "action": "wait_exit",
+        "timeout": 5
+      }
+    ],
+    "scope": "Delayed background values become visible through a reactive source without any keyboard input between submit and both output checks; deterministic environment probe, not provider or product acceptance.",
+    "controls": "Same executable, messages and 900ms delays. Negative control uses a raw std::mpsc receiver polled by the message getter without reactive source/wake binding. This compares binding strategies, not the waker in isolation.",
+    "network_note": "Network enabled only for declared Cargo dependency preparation; fixture contains no HTTP/model client.",
+    "result": {
+      "reactive_delivery_passed": true,
+      "negative_failed_as_expected": true,
+      "positive_clean_exit": true,
+      "no_input_between_delivery_assertions": true
+    },
+    "receipt_sha256": "24a673db5b9be77d39e8ed0ec44f25a59c6f0932e1121c7f530b8a62d8cf5c44",
+    "source_evidence": [
+      {
+        "path_suffix": "src/reactive/scheduler.rs",
+        "sha256": "3b8f08524dc1818ebe54f4239bd91457cbdda59c5f678b67274d3fa41647f7c0"
+      },
+      {
+        "path_suffix": "src/reactive/signal.rs",
+        "sha256": "0c0ff6feccea889e250a73dcdbe22a24c93244215e56fb0e8cd869111191fc87"
+      },
+      {
+        "path_suffix": "src/reactive/source.rs",
+        "sha256": "5e20f54fc5b62c369ddab740580c0d640c20c47e426857a78852d6fb94a5c2ce"
+      }
+    ],
+    "worker_observations": {
+      "channel_source": [
+        {
+          "path": "worker-observations.txt",
+          "bytes": 60,
+          "text": "BACKGROUND FIRST CHUNK 904ms\nBACKGROUND SECOND CHUNK 1812ms\n"
+        }
+      ],
+      "unbound_receiver": [
+        {
+          "path": "worker-observations.txt",
+          "bytes": 60,
+          "text": "BACKGROUND FIRST CHUNK 901ms\nBACKGROUND SECOND CHUNK 1807ms\n"
+        }
+      ]
+    }
+  },
+  "replication_scope": "Same SDK/environment proof supplied before kickoff to both matched replication arms; not product acceptance."
+}

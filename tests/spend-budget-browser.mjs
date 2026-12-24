@@ -1,0 +1,33 @@
+import {chromium} from 'playwright';
+import {spawn} from 'node:child_process';
+import assert from 'node:assert/strict';
+const fixture=spawn('.venv/bin/python',['tests/serve_fixture.py'],{stdio:['ignore','pipe','inherit']});let browser;
+try{
+ const port=await new Promise((resolve,reject)=>{fixture.stdout.once('data',b=>resolve(Number(b.toString())));fixture.once('exit',()=>reject(Error('fixture exited')))}),base=`http://127.0.0.1:${port}`;
+ browser=await chromium.launch({channel:'chrome',headless:true});const page=await browser.newPage({viewport:{width:1100,height:1000}}),errors=[],saves=[],acks=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const budget={limits:{input_tokens:100000,output_tokens:null},charged:{input_tokens:1200,output_tokens:300},reserved:{input_tokens:400,output_tokens:100},remaining:{input_tokens:98400,output_tokens:null},hold_reason:'input allowance reached'};
+ await page.route('**/api/state',async route=>{const response=await route.fetch({headers:{...route.request().headers(),'if-none-match':''}}),state=await response.json();if(state.project)state.project.spending_budget=budget;for(const endpoint of state.config?.endpoints||[])if(!endpoint.models?.length)endpoint.models=[state.config.initial_defaults?.model||state.config.model];await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(state)})});
+ await page.route('**/api/project-budget',async route=>{saves.push(route.request().postDataJSON());await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,result:{}})})});
+ await page.route('**/api/project-budget-ack',async route=>{acks.push(route.request().postDataJSON());budget.hold_reason=null;await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,result:{}})})});
+ await page.goto(base);await page.locator('#room-settings').click();
+ assert.equal(await page.locator('#room-budget-input').inputValue(),'100000');assert.equal(await page.locator('#room-budget-output').inputValue(),'');
+ assert.match(await page.locator('#room-budget-usage').innerText(),/Charged: 1,200 input \/ 300 output/);
+ assert.match(await page.locator('#room-budget-hold').innerText(),/Inference held: input allowance reached/);assert.equal(await page.locator('#room-budget-ack').count(),0);
+ budget.hold_reason='unknown_usage';await page.locator('#room-budget-ack').waitFor();
+ await page.locator('#room-budget-ack').click();await page.waitForFunction(()=>document.querySelector('#room-budget-status')?.textContent.includes('conservative charges remain'));assert.equal(acks.length,1);assert(acks[0].project_id);assert.equal(acks[0].reason,'unknown_usage');
+ budget.hold_reason='provider_exceeded_reservation';await page.locator('#room-budget-ack').waitFor();assert.equal(await page.locator('#room-budget-ack').count(),1);
+ await page.locator('#room-budget-input').fill('50000');await page.locator('#room-budget-output').fill('0');await page.locator('#room-budget-save').click();
+ await page.getByText('Token allowance saved.',{exact:true}).first().waitFor();assert.equal(saves.length,1);assert.equal(saves[0].input_tokens,50000);assert.equal(saves[0].output_tokens,0);assert(saves[0].project_id);
+ await page.locator('#room-budget-input').fill('');await page.locator('#room-budget-output').fill('');await page.locator('#room-budget-save').click();
+ await page.waitForFunction(()=>document.querySelector('#room-budget-status')?.textContent==='Token allowance saved.');assert.equal(saves.length,2);assert.equal(saves[1].input_tokens,null);assert.equal(saves[1].output_tokens,null);
+ await page.getByRole('button',{name:'Close dialog',exact:true}).click();await page.locator('#project-switch').click();await page.locator('#menu-new-project').click();
+ assert.equal(await page.locator('#initial-budget-input').inputValue(),'');assert.equal(await page.locator('#initial-budget-output').inputValue(),'');
+ assert.match(await page.locator('.room-budget').innerText(),/separate from each request’s context limit/);
+ let startedWithAllowance=false;
+ await page.route('**/api/kickoff',async route=>{const body=route.request().postDataJSON();startedWithAllowance=saves.some(x=>x.project_id===body.project_id&&x.input_tokens===25000&&x.output_tokens===1000);await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,result:{}})})});
+ await page.locator('#project-title').fill('Budgeted fixture');await page.locator('#project-brief').fill('Test the budget setup.');
+ await page.locator('#initial-budget-input').fill('25000');await page.locator('#initial-budget-output').fill('1000');await page.locator('#create-project').click();
+ await page.waitForFunction(()=>!document.querySelector('#modal').open,{},{timeout:5000}).catch(async()=>{throw Error('Creation did not complete: '+await page.locator('#creation-status').innerText())});assert(startedWithAllowance,'allowance must be saved for new project before kickoff');
+ assert.deepEqual(errors,[]);console.log('PASS project allowance settings, usage, hold, zero/unlimited and new-room controls');
+}finally{await browser?.close();fixture.kill()}

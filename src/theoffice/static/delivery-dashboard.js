@@ -1,0 +1,17 @@
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+export function createDeliveryDashboard({openTask,openManager}){
+ const panel=document.getElementById('delivery-panel'),body=document.getElementById('delivery-dashboard');
+ let key='';
+ body.addEventListener('click',e=>{const task=e.target.closest('[data-delivery-task]');if(task)openTask(Number(task.dataset.deliveryTask));if(e.target.closest('[data-delivery-manager]'))openManager();});
+ function sync(state){
+  const d=state?.dashboard,next=JSON.stringify([state?.project?.id,d]);if(next===key)return;key=next;
+  panel.hidden=!state?.project;if(!state?.project)return;
+  const tasks=d?.tasks||[],active=tasks.filter(t=>!['done','cancelled'].includes(t.state)),blocked=active.filter(t=>t.blocker);
+  document.getElementById('delivery-count').textContent=blocked.length?`${blocked.length} blocked`:`${active.length} open`;
+  const graph=d?.graph, nodes=new Map((graph?.nodes||[]).map(n=>[n.id,n]));
+  const row=t=>`<li><button type="button" data-delivery-task="${Number(t.id)}"><b>#${Number(t.id)} ${esc(t.title)}</b><small>${esc(t.owner)} · ${esc(t.checkpoint?'Checkpoint · needs scheduling':t.blocker?'Blocked':t.state)}${t.delivery_scope==='final'?' · Final solution':''}</small>${t.blocker?`<span class="delivery-blocker">${esc(t.blocker)}</span>`:t.next_step?`<span>${esc(t.next_step)}</span>`:''}${t.remaining_gaps?.length?`<span>Remaining: ${t.remaining_gaps.map(esc).join('; ')}</span>`:''}${nodes.get(t.id)?.dependencies?.length?`<span>Depends on ${nodes.get(t.id).dependencies.map(id=>`#${Number(id)}`).join(', ')}</span>`:''}${nodes.get(t.id)?.milestone_prerequisite?'<span>Milestone prerequisite</span>':''}${nodes.get(t.id)?.ready?'<span>Ready to schedule</span>':(nodes.get(t.id)?.wait_reasons||[]).filter(r=>!r.startsWith('Task is ')).map(r=>`<span>${esc(r)}</span>`).join('')}</button></li>`;
+  body.innerHTML=`<p class="delivery-owner">Delivery manager · Theo</p><p>${esc(d?.objective||state.project.brief||state.project.title)}</p><div class="delivery-milestone"><b>Next usable milestone</b><p>${esc(d?.next_milestone||'Theo has not recorded the next milestone yet.')}</p></div>${graph?.integration_task_id?`<p class="delivery-graph">Integration task <button type="button" data-delivery-task="${Number(graph.integration_task_id)}">#${Number(graph.integration_task_id)}</button> · ${graph.milestone_ancestors.length} prerequisites</p>`:''}${graph?.cycles?.length?`<p class="delivery-blocker">Dependency cycle: ${graph.cycles.map(id=>`#${Number(id)}`).join(', ')}</p>`:''}${d?.acceptance_criteria?.length?`<details><summary>Product acceptance · ${d.acceptance_criteria.length} criteria</summary><ul>${d.acceptance_criteria.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></details>`:'<p class="hint">Product acceptance criteria have not been recorded yet.</p>'}${d?.pending_actions?.length?`<p class="delivery-blocker">${d.pending_actions.length} team proposal(s) await Theo’s decision.</p>`:''}${blocked.length?`<h3>Needs a decision</h3><ul class="delivery-tasks">${blocked.map(row).join('')}</ul>`:''}<h3>Work towards delivery</h3><ul class="delivery-tasks">${active.filter(t=>!t.blocker).map(row).join('')}</ul>${!active.length?'<p class="hint">No open work. Final delivery still requires an explicit product proposal and review.</p>':''}<button type="button" data-delivery-manager>Talk to Theo</button>`;
+ }
+ return {sync};
+}

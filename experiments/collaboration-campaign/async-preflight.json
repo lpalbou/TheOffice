@@ -1,0 +1,88 @@
+{
+  "recorded_at": "2026-11-14T18:27:37.273338+00:00",
+  "inference_calls": 0,
+  "version": "abstracttui=0.8.0",
+  "fixture_source": "use abstracttui::prelude::*;\nuse std::{cell::RefCell, rc::Rc, sync::mpsc, thread, time::{Duration, Instant}, fs::OpenOptions, io::Write};\nfn record(text: &str, elapsed: u128) {\n    let mut file=OpenOptions::new().create(true).append(true).open(\"worker-observations.txt\").unwrap();\n    writeln!(file,\"{} {}ms\",text,elapsed).unwrap();\n}\nfn main() -> abstracttui::base::Result<()> {\n    let unbound=std::env::args().any(|a|a==\"--unbound\");\n    let mut app=App::new(Size::new(88,30)); let quit=app.quitter();\n    app.mount(move |cx| {\n        let (tx,events)=channel_source::<String>(cx);\n        let (raw_tx,raw_rx)=mpsc::channel::<String>();\n        let cached=Rc::new(RefCell::new(Vec::<String>::new()));\n        let draft=cx.signal(String::new());\n        Element::new().style(LayoutStyle::column().grow(1.0).padding(Edges::all(1)))\n            .shortcut(KeyChord::ctrl(Key::Char('q')),move |_|quit.quit())\n            .child(ChatPanel::new(draft,move || {\n                let mut all=vec![ChatMessage::assistant(\"ASYNC PREFLIGHT READY\")];\n                if unbound {\n                    cached.borrow_mut().extend(raw_rx.try_iter());\n                    all.extend(cached.borrow().iter().map(|s|ChatMessage::assistant(s)));\n                } else { all.extend(events.get().iter().map(|s|ChatMessage::assistant(s))); }\n                all\n            },move |question| {\n                if question!=\"begin-stream-probe\" { return; }\n                let tx=tx.clone();let raw_tx=raw_tx.clone();\n                thread::spawn(move || {\n                    let start=Instant::now();\n                    for text in [\"BACKGROUND FIRST CHUNK\",\"BACKGROUND SECOND CHUNK\"] {\n                        thread::sleep(Duration::from_millis(900));\n                        if unbound {raw_tx.send(text.to_string()).unwrap();}else{tx.send(text.to_string());}\n                        record(text,start.elapsed().as_millis());\n                    }\n                });\n                draft.set(String::new());\n            }).assistant_label(\"Delayed source probe\").view(cx)).build()\n    })?;\n    app.run()\n}\n",
+  "fixture_sha256": "58c7d524a519e25e11027af667e2ca43a75442a3a146509a5ee1905cff56c28a",
+  "terminal_actions": [
+    {
+      "action": "wait_for",
+      "text": "ASYNC PREFLIGHT READY",
+      "timeout": 10
+    },
+    {
+      "action": "send",
+      "text": "begin-stream-probe"
+    },
+    {
+      "action": "press",
+      "key": "Enter"
+    },
+    {
+      "action": "wait_for",
+      "text": "BACKGROUND FIRST CHUNK",
+      "timeout": 5
+    },
+    {
+      "action": "assert_screen",
+      "text": "BACKGROUND FIRST CHUNK"
+    },
+    {
+      "action": "wait_for",
+      "text": "BACKGROUND SECOND CHUNK",
+      "timeout": 5
+    },
+    {
+      "action": "assert_screen",
+      "text": "BACKGROUND SECOND CHUNK"
+    },
+    {
+      "action": "press",
+      "key": "Ctrl+Q"
+    },
+    {
+      "action": "wait_exit",
+      "timeout": 5
+    }
+  ],
+  "scope": "Delayed background values become visible through a reactive source without any keyboard input between submit and both output checks; deterministic environment probe, not provider or product acceptance.",
+  "controls": "Same executable, messages and 900ms delays. Negative control uses a raw std::mpsc receiver polled by the message getter without reactive source/wake binding. This compares binding strategies, not the waker in isolation.",
+  "network_note": "Network enabled only for declared Cargo dependency preparation; fixture contains no HTTP/model client.",
+  "result": {
+    "reactive_delivery_passed": true,
+    "negative_failed_as_expected": true,
+    "positive_clean_exit": true,
+    "no_input_between_delivery_assertions": true
+  },
+  "receipt_sha256": "24a673db5b9be77d39e8ed0ec44f25a59c6f0932e1121c7f530b8a62d8cf5c44",
+  "source_evidence": [
+    {
+      "path_suffix": "src/reactive/scheduler.rs",
+      "sha256": "3b8f08524dc1818ebe54f4239bd91457cbdda59c5f678b67274d3fa41647f7c0"
+    },
+    {
+      "path_suffix": "src/reactive/signal.rs",
+      "sha256": "0c0ff6feccea889e250a73dcdbe22a24c93244215e56fb0e8cd869111191fc87"
+    },
+    {
+      "path_suffix": "src/reactive/source.rs",
+      "sha256": "5e20f54fc5b62c369ddab740580c0d640c20c47e426857a78852d6fb94a5c2ce"
+    }
+  ],
+  "worker_observations": {
+    "channel_source": [
+      {
+        "path": "worker-observations.txt",
+        "bytes": 60,
+        "text": "BACKGROUND FIRST CHUNK 904ms\nBACKGROUND SECOND CHUNK 1812ms\n"
+      }
+    ],
+    "unbound_receiver": [
+      {
+        "path": "worker-observations.txt",
+        "bytes": 60,
+        "text": "BACKGROUND FIRST CHUNK 901ms\nBACKGROUND SECOND CHUNK 1807ms\n"
+      }
+    ]
+  }
+}

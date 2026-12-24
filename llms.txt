@@ -1,0 +1,30 @@
+# TheOffice
+
+> A local server that runs a company of role-cast language-model agents from one brief to a delivered product, with the owner's controls over models, spending and the delivery path, shown as a live 3D office. Start with the README, then Getting started; Orchestration explains the paradigm; the API reference lists the routes and the agents' tools.
+
+## Core docs
+
+- [README.md](README.md): what the office is, the quick start, a visual tour, the documentation map.
+- [docs/README.md](docs/README.md): index of every documentation page.
+- [docs/getting-started.md](docs/getting-started.md): install, first run, connecting a model, opening a room, where files are.
+- [docs/orchestration.md](docs/orchestration.md): the paradigm (deterministic process, model-written content), roles, runs, scheduling, the delivery path, instruments, recovery, pros and cons, with diagrams.
+- [docs/architecture.md](docs/architecture.md): components, the page and its state, the lifecycle of a deliverable, preview sites, storage, with diagrams.
+- [docs/api.md](docs/api.md): the command line, the HTTP routes (reads, rooms and settings, work and decisions), the agents' tools.
+- [docs/faq.md](docs/faq.md): models, cost, intervention, originality, restarts, privacy, limits.
+- [docs/troubleshooting.md](docs/troubleshooting.md): symptom, cause and fix for start, connection, power, quota, queueing, preview, diagram, disk and test problems.
+
+## Topic docs
+
+- [docs/user-guide.md](docs/user-guide.md): every view, control and decision of the office as the owner sees them.
+- [docs/team-delivery.md](docs/team-delivery.md): the exact rules of the quality path, the customer's delegate, the stations, check-ins and handoffs.
+- [docs/deliverables.md](docs/deliverables.md): how web results and programs are served, run, tested and accepted.
+- [docs/project-rooms.md](docs/project-rooms.md): room isolation, floors, reception and the archive.
+- [docs/configuration.md](docs/configuration.md): flags, environment variables, CORS modes, reverse proxies, budgets, storage paths.
+- [docs/status.md](docs/status.md): what is supported today, what is not yet, the roadmap.
+
+## Project
+
+- [CHANGELOG.md](CHANGELOG.md): release history.
+- [CONTRIBUTING.md](CONTRIBUTING.md): development setup, checks, how to propose a change.
+- [SECURITY.md](SECURITY.md): how to report a vulnerability and the support boundaries.
+- [llms-full.txt](llms-full.txt): the core docs above in one file.

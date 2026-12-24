@@ -1,0 +1,34 @@
+import {chromium} from 'playwright';
+import {spawn} from 'node:child_process';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const server=spawn('.venv/bin/python',['tests/serve_fixture.py'],{stdio:['ignore','pipe','pipe']});
+let browser;
+try{
+const port=await new Promise((resolve,reject)=>{server.stdout.once('data',b=>resolve(Number(b.toString().trim())));server.once('exit',c=>reject(Error('Fixture exited '+c)));server.stderr.on('data',b=>process.stderr.write(b))});
+const base=`http://127.0.0.1:${port}`;
+browser=await chromium.launch({channel:'chrome',headless:true});const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(10000);await page.addInitScript(()=>{window.__chimeOscillators=0;const original=AudioContext.prototype.createOscillator;AudioContext.prototype.createOscillator=function(...args){window.__chimeOscillators++;return original.apply(this,args)}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await mkdir('test-results',{recursive:true});
+const state=async()=>await(await page.request.get(base+'/api/state')).json();
+const until=async predicate=>{for(let i=0;i<80;i++){if(await predicate())return;await page.waitForTimeout(100)}throw Error('Condition did not become true')};
+await page.goto(base);await page.getByRole('button',{name:'Talk to Riley, QA engineer'}).waitFor();
+assert.equal(await page.locator('aside details').count(),3);
+await page.getByRole('button',{name:'Talk to Riley, QA engineer'}).click();assert.equal(await page.locator('#chat-name').innerText(),'Riley');
+await page.getByTitle('Edit profile').click();await page.locator('#role').fill('Independent quality reviewer');await page.getByRole('button',{name:'Save profile'}).click();await until(async()=> (await state()).agents.find(a=>a.name==='Riley').role==='Independent quality reviewer');
+await page.getByTitle('Authorized tools').click();await page.locator('input[value="write_file"]').uncheck();await page.getByRole('button',{name:'Save permissions'}).click();assert(!(await state()).agents.find(a=>a.name==='Riley').tools.includes('write_file'));
+await page.getByTitle('Close chat').click();
+await page.getByRole('button',{name:/Task board/}).click();await page.waitForTimeout(1600);assert.match(await page.locator('#page-label').innerText(),/Page 1 of 3/);
+await page.mouse.click(101,479);await page.getByRole('heading',{name:'QA card 01',exact:true}).waitFor();await page.getByRole('button',{name:'Close dialog'}).click();
+await page.mouse.move(101,479);await page.mouse.down();await page.mouse.move(970,479,{steps:15});await page.mouse.up();await page.locator('#cancel-reason').fill('Replaced by the other test card.');await page.locator('#confirm-cancel').click();await until(async()=>(await state()).tasks.find(t=>t.id===1).state==='cancelled');await page.getByRole('button',{name:'Close dialog'}).click();
+await page.locator('#next-page').click();await page.locator('#next-page').click();assert.match(await page.locator('#page-label').innerText(),/Page 3 of 3/);await page.waitForTimeout(200);await page.mouse.move(101,479);console.log('Page 3 target:',await page.locator('canvas').getAttribute('title'));await page.mouse.click(101,479);await page.getByRole('heading',{name:'QA card 38',exact:true}).waitFor();await page.getByRole('button',{name:'Close dialog'}).click();
+await page.locator('#prev-page').click();await page.locator('#prev-page').click();await page.mouse.click(594,479);await page.getByRole('heading',{name:'Does this do what you wanted?'}).waitFor();await page.frameLocator('iframe').getByRole('button',{name:'Try me'}).waitFor();await page.waitForTimeout(300);await page.frameLocator('iframe').getByRole('button',{name:'Try me'}).click();await page.frameLocator('iframe').getByRole('button',{name:'Works'}).waitFor();await page.getByRole('radio',{name:'Accept'}).check();await page.locator('#customer-accept').click();await page.getByRole('button',{name:'Close dialog'}).click();assert.equal((await state()).tasks.find(t=>t.id===46).state,'done');
+await page.getByRole('button',{name:'⌂ Room',exact:true}).click();await page.waitForTimeout(1500);
+await page.getByRole('button',{name:'Talk to Ada, Designer & art director'}).dblclick();assert.match(await page.locator('#view-help').innerText(),/Following Ada/);await page.locator('#chat-input').fill('Please walk to the board and write a note.');await page.locator('#chat-form button').click();await until(async()=>(await state()).notes.length===1);await page.screenshot({path:'test-results/follow.png'});await until(async()=>(await state()).agents.every(a=>!a.busy&&!a.target));
+await page.getByTitle('Close chat').click();await page.mouse.dblclick(30,260);await until(async()=>(await page.locator('#view-help').innerText()).includes('go back to the office'));
+await page.locator('#sound').click();await page.locator('#sound').click();assert.equal(await page.locator('#sound').getAttribute('aria-label'),'Sound on');assert.equal(await page.evaluate(()=>window.__chimeOscillators),3);
+await page.getByRole('button',{name:'Clear',exact:true}).click();assert.equal((await state()).events.length,0);
+await page.reload();await page.getByRole('button',{name:'Talk to Riley, Independent quality reviewer'}).waitFor();assert.equal((await state()).agents.find(a=>a.name==='Riley').role,'Independent quality reviewer');
+await page.getByRole('button',{name:'New project',exact:false}).first().click();await page.locator('#project-title').fill('A separate project');await page.locator('#project-brief').fill('Verify empty and isolated creation.');await page.getByRole('button',{name:'Create workspace'}).click();await until(async()=>(await state()).project.title==='A separate project');assert.equal((await state()).tasks.length,0);assert.equal((await state()).events.length,0);assert.equal((await state()).projects.length,2);
+await page.getByTitle('Close chat').click();await page.screenshot({path:'test-results/office-tested.png'});
+await page.setViewportSize({width:390,height:844});await page.waitForTimeout(600);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.getByRole('button',{name:/Talk to Theo/}).click();const rect=await page.locator('#chat').boundingBox();assert(rect.x>=0&&rect.x+rect.width<=390);await page.screenshot({path:'test-results/mobile.png'});
+assert.deepEqual(errors,[]);console.log('PASS: agent selection, profile/tools persistence, 46 cards, paging, 3D drag, task details, preview, approval, following a moving agent, reset, note arrival, audio toggle, clear, isolated project creation, mobile bounds, and clean console.');
+}catch(e){if(browser){const p=browser.contexts()[0]?.pages()[0];if(p){console.log(await p.locator('body').innerText());await p.screenshot({path:'test-results/failure.png'})}}throw e}finally{await browser?.close();server.kill('SIGTERM')}

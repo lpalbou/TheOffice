@@ -1,0 +1,25 @@
+{
+  "baseline": "2346098",
+  "start_utc": "2026-11-14T16:57:05Z",
+  "deadline_utc": "2026-11-14T21:57:05Z",
+  "status": "final_bounded_product_repair_then_consolidation",
+  "original_rooms_excluded": 25,
+  "phase_seconds": 480,
+  "model": "gpt-6-luna",
+  "endpoint": "AIRelays",
+  "initial_input_checkpoint_per_room": 3000000,
+  "initial_output_checkpoint_per_room": 200000,
+  "aggregate_input_review_checkpoint": 94000000,
+  "notes": "Final F-only480-second production window after independently passing native read and two-turn conversation; native approved-copy failed. F21.5M input reviewed checkpoint,200koutput. Allother31roomsremainpaused. No further production trials planned; independentQA and finalreview follow. No fullproductaccepted.",
+  "runtime_commit": "72d5b9b",
+  "latest_campaign": "test-results/collaboration-campaign-r1",
+  "latest_campaigns": [
+    "test-results/collaboration-campaign-r1",
+    "test-results/collaboration-campaign-d",
+    "test-results/collaboration-campaign-r2",
+    "test-results/collaboration-campaign-g"
+  ],
+  "latest_settled_input_charge": 92818427,
+  "latest_settled_output_charge": 366058,
+  "latest_settled_utc": "2026-11-14T20:49:21.183226+00:00"
+}

@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "theoffice"
+dynamic = ["version"]
+description = "Administer a swarm of agents: a company of role-cast language-model agents that takes one brief to a delivered product, with the owner's controls over models, spending and the delivery path."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Laurent-Philippe Albou" }]
+keywords = ["agents", "multi-agent", "orchestration", "llm", "software-delivery", "abstractcore", "openai-compatible"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Build Tools",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "abstractcore==2.43.1",
+  "pyte>=0.8.2,<0.9",
+  "pillow>=10",
+  "numpy>=1.26",
+  "requests>=2.31",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+docs = ["mkdocs>=1.6", "mkdocs-material>=9"]
+
+[project.scripts]
+theoffice = "theoffice.server:main"
+
+[project.urls]
+Homepage = "https://github.com/lpalbou/TheOffice"
+Documentation = "https://github.com/lpalbou/TheOffice/blob/main/docs/README.md"
+Changelog = "https://github.com/lpalbou/TheOffice/blob/main/CHANGELOG.md"
+Issues = "https://github.com/lpalbou/TheOffice/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+theoffice = ["static/**/*", "kits/*.js", "browser/*.mjs"]
+
+[tool.setuptools.dynamic]
+version = { attr = "theoffice.__version__" }

@@ -1,0 +1,52 @@
+{
+  "campaign_id": "collaboration-20261114",
+  "replicate_id": "r1",
+  "brief": "Build a powerful coding-agent harness using Python AbstractCore and a real Rust AbstractTUI terminal interface. Use the installed/local upstream repositories as API evidence; don't invent a Python AbstractTUI API. Deliver runnable code, installation and usage instructions, and tests. The harness must support an interactive model conversation, streaming and tool calls; read/list/search and web search execute freely; write/edit/fetch require approval, with session-wide approve-all; checkpoints and useful undo restore modified files; sessions can be resumed; support delegated subagents and addressed inter-session messages. The terminal UI must be usable for ordinary interactive work, and the team must dogfood that actual TUI. The first runnable slice is an incremental milestone, not final delivery. Integrate the actual Rust UI with the Python engine via a defined protocol. Include offline deterministic tests of approvals, tool execution, checkpoints/undo, resume and the UI-engine protocol, plus clear instructions for a real endpoint. Do not use another model or endpoint for inference. Deliver working integrated increments early and verify actual behavior. Independently test the final result. Do not ask the customer to approve internal tasks.\n\nEvery step must advance the requested working product. Keep the complete feature contract on the dashboard while building a small executable user journey first. Define real acceptance gaps; do not confuse component/unit/mock evidence with a working product. Preserve meaningful task evidence and source/API facts on the board. Human involvement is only for product/design ambiguity and final UAT, never internal technical repair. Each repair starts from the exact failed experiment and identifies one observable transition that distinguishes possible causes. Default context target is 50k and may grow toward100k for relevant evidence. Use only the supplied application endpoint configuration for inference. No mock response or fallback may masquerade as the real provider. Qualify simulations explicitly. Use installed/upstream source as API authority. Prefer named terminal key actions, wait for actual readiness, and exercise the real published entry. Do not continuously narrate, poll or keep teammates busy for its own sake.\n\nCommon environment proof: references/preflight-report.json contains a verified minimal upstream Rust ChatPanel input/submit/quit fixture and the exact authenticated AbstractCore client route. Use these as API/environment evidence, not as a substitute for the product. Fresh sandbox Cargo dependencies require a declared network-enabled build. Build/setup preparation must be separate from interactive readiness timing.",
+  "arms": [
+    {
+      "id": "primary",
+      "floor_name": "EXP A Builder",
+      "plan": "Primary-builder Office control: Linus owns all production implementation, architecture choices, developer tests and integration. Theo owns priorities, acceptance and meaningful board transitions but does not commission separate Mara/Ada implementation or advisory work. Linus has ordinary research and execution tools; specialist consultation is disabled for Linus and Theo in this control. Riley independently exercises usable integrated milestones and the final product. Other Office recovery mechanics remain common, so this is not a true standalone single-agent runtime. Capture any non-adherent specialist activity explicitly.",
+      "personality_supplements": {
+        "Theo": "Use one Linus-owned implementation stream. Do not commission Mara/Ada work, meetings or consultations in this control. Keep full product criteria and current runnable milestone visible; route meaningful owner and QA outcomes. Riley independently evaluates integrated behavior.",
+        "Linus": "Own all production implementation and integration. Use the common references, research tools and executable feedback directly. Work in small usable increments through the actual entry. Specialist consultations are disabled for this control."
+      },
+      "branch": "experiment/primary-builder",
+      "commit": "09a9b95747045c14457f4a80778daab8c99730b6",
+      "disabled_tools": {
+        "Theo": [
+          "consult_specialist"
+        ],
+        "Linus": [
+          "consult_specialist"
+        ]
+      }
+    },
+    {
+      "id": "demand",
+      "floor_name": "EXP B Specialists",
+      "plan": "Manager plus primary integrator with specialists engaged on demand: Theo owns delivery and current dashboard. Linus owns the continuously runnable integrated application. Mara and Ada receive bounded artifact-producing work only when a concrete architecture/API risk or UX need blocks or improves the next usable increment. Their tasks specify a useful output, integration owner and real dependency; they may run concurrently when inputs and file ownership permit. Do not schedule every role automatically. Riley independently tests meaningful integrated milestones and final acceptance. A focused consultation suffices when no artifact change is needed.",
+      "personality_supplements": {
+        "Theo": "Keep Linus as primary integrator. Engage Mara/Ada for concrete consequential architecture/API or UX work, with acceptance evidence, owner and integration handoff. Permit useful independent parallel work but do not create work merely because someone is idle. Route completed/failed tasks on observed outcomes.",
+        "Mara": "When assigned, reduce a concrete architecture/API risk for the current usable milestone. Return a concise verified contract or source artifact and actionable integration handoff. Avoid general surveys and speculative frameworks.",
+        "Ada": "When assigned, improve the actual interaction and interface for the current usable milestone. Own concrete UX artifacts or interface edits with agreed file ownership; dogfood the implemented behavior."
+      },
+      "branch": "experiment/on-demand-specialists",
+      "commit": "297e4707f7388d79caf0ee59930b99584b03fd4a"
+    },
+    {
+      "id": "parallel",
+      "floor_name": "EXP C Parallel",
+      "plan": "Parallel specialist streams: Theo organizes separable implementation work around one executable integration milestone. Mara verifies external APIs and defines a small concrete Python/Rust protocol and module interfaces. Linus owns the Python agent runtime and integrates the complete app. Ada owns the actual Rust terminal interaction and visual UX, not a disconnected HTML specimen. Once minimal interfaces are agreed, Linus and Ada implement concurrently in nonoverlapping files, using a shared protocol fixture. Mara resolves consequential integration questions and can own disjoint supporting work. Do not wait for a complete design document when the next interface is stable. Riley tests the integrated real journey independently when available. Modules remain incomplete until connected to the published app.",
+      "personality_supplements": {
+        "Theo": "Organize concurrent Python runtime and Rust UI streams with Linus and Ada owning disjoint paths. Mara establishes the smallest verifiable interface contract needed, then advises integration. Keep one runnable integration milestone. Do not introduce global architecture gates, speculative dependencies, or separate standalone UI products.",
+        "Ada": "Own and implement the actual Rust terminal UI/interaction stream. Agree the protocol with Mara and Linus, reserve your files and use real AbstractTUI source APIs. Keep the interface usable and connect it to the Python runtime; an HTML specimen is not the deliverable.",
+        "Mara": "Verify upstream APIs and define the minimal concrete protocol/interface that allows useful parallel implementation. Resolve uncertainties through source or execution evidence; maintain a short current contract, not a broad speculative document.",
+        "Linus": "Own Python agent runtime and overall integration while Ada owns the Rust UI in disjoint files. Agree protocol/test fixtures, maintain actual published entry and integrate frequently. Do not silently overwrite another owner\u2019s files."
+      },
+      "branch": "experiment/parallel-streams",
+      "commit": "68f31884a296a0c7aa9b73e6de905318f6085336"
+    }
+  ],
+  "preflight_report": "common-preflight.json"
+}

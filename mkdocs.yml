@@ -1,0 +1,67 @@
+site_name: TheOffice
+site_description: Administer a swarm of agents that takes one brief to a delivered product.
+site_url: https://lpalbou.github.io/TheOffice/
+repo_url: https://github.com/lpalbou/TheOffice
+repo_name: lpalbou/TheOffice
+edit_uri: edit/main/docs/
+
+docs_dir: docs
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.sections
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - footnotes
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+validation:
+  nav:
+    omitted_files: ignore
+  links:
+    not_found: ignore
+    unrecognized_links: ignore
+
+nav:
+  - Home: README.md
+  - Getting started: getting-started.md
+  - Orchestration: orchestration.md
+  - Architecture: architecture.md
+  - Using the office: user-guide.md
+  - Team delivery: team-delivery.md
+  - Deliverables: deliverables.md
+  - Project rooms: project-rooms.md
+  - Configuration: configuration.md
+  - API reference: api.md
+  - FAQ: faq.md
+  - Troubleshooting: troubleshooting.md
+  - Status: status.md

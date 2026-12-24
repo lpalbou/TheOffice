@@ -1,0 +1,10 @@
+{
+  "experiment": "F executable-first r2",
+  "phase": "2",
+  "scope": "treatment refinement, not common runtime",
+  "note": "One integration owner does not mean one implementer. At each usable milestone, consider whether a remaining consequential interface or independently usable feature would benefit from another specialist. When it would, assign one bounded reusable contribution with a named integrating owner, explicit file ownership and only real input dependencies; the integrator continues independent work. Do not split work merely to keep everyone busy, and do not let a proposed helper depend on the unfinished work it is meant to unblock.",
+  "reason": "Initial Mara/Linus overlap worked, but remaining UI/runtime/API work stayed under one broad integration assignment. Existing scheduler permits contributions; testing clearer role responsibility without mandatory activity.",
+  "branch": "experiment/executable-first-r2",
+  "commit": "b926bd60fb90244f7f45669da0e10e438a81f0bb",
+  "estimated_benefit": "Unmeasured; observe specialist reuse, integrated behavior and input/output charges."
+}

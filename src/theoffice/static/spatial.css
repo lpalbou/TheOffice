@@ -1,0 +1,212 @@
+/* The conversation is attached to the office view and follows its teammate. */
+#world > #chat { width: 440px; height: 580px; max-height: calc(100% - 24px); }
+/* One anchored card expands from its nameplate when the teammate speaks. */
+.agent-card{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:#1b292df5;border:1px solid #ffffff25;border-radius:9px;overflow:hidden;box-shadow:0 4px 15px #0003;transition:width .4s cubic-bezier(.22,.7,.2,1),border-color .35s,border-radius .35s;}
+.agent-card.has-message{border-color:var(--speaker-color);border-radius:14px;box-shadow:0 8px 24px #0003;z-index:2}
+.agent-card>.agent-label{position:static;transform:none;width:max-content;display:block;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left;padding:8px 11px;}
+.agent-card>.agent-label.needs-attention{background:#e4c989}
+.agent-card>.agent-label.verification-blocked{background:#3b3024}
+.agent-speech-region{height:0;overflow:hidden;transition:height .4s cubic-bezier(.22,.7,.2,1);}
+.agent-card .speech{position:static;transform:none;display:block;width:100%;max-width:none;max-height:none;overflow:visible;border:0;border-radius:0;padding:13px 15px;background:#f6f3e3;color:#293e38;font-size:12px;line-height:1.5;box-shadow:none;opacity:0;transition:opacity .3s ease;}
+.agent-card.has-message .speech{opacity:1}
+.agent-card .speech:hover{background:#fffbed}
+.agent-card .speech::before,.agent-card .speech::after{content:none}
+.agent-card .speech:focus-visible,.agent-card .agent-label:focus-visible{outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.agent-card,.agent-speech-region,.agent-card .speech{transition:none}}
+
+#room-panel.recovery-focus { animation: recovery-focus 2s ease-out; }
+@keyframes recovery-focus { from { box-shadow: 0 0 0 3px #e6ad66; } to { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { #room-panel.recovery-focus { animation: none; outline: 1px solid #e6ad66; } }
+.room-opacity-control{position:absolute;top:24px;right:24px;z-index:5;display:flex;align-items:center;gap:9px;padding:9px 12px;background:#1b292de8;border:1px solid #ffffff20;border-radius:9px;color:#d7e4db;font-size:11px;white-space:nowrap}.room-opacity-control[hidden]{display:none}.room-opacity-control input{width:96px;margin:0;padding:0;accent-color:var(--accent)}.room-opacity-control output{min-width:3em;text-align:right;font-variant-numeric:tabular-nums}@media(max-width:760px){.room-opacity-control{top:auto;bottom:240px;right:12px}}
+.room-label{max-width:min(260px,calc(100vw - 32px));white-space:normal!important;overflow-wrap:anywhere;text-align:center}
+.agent-card.peeking .speech{background:#f1ede0}.agent-card.peeking .speech::before{content:'Last said';display:block;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+.agent-card.checking-in{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent),0 8px 24px #0003}.agent-card.checking-in .speech{background:#eef4e6;border-left:3px solid #6f9a58}.agent-card.checking-in .speech::before{content:attr(data-checkin);display:block;font-size:.7rem;font-weight:700;letter-spacing:.04em;color:#46703a;margin-bottom:4px}
+/* The left wall: a panel's name on hover, and the diagram or design it shows in a window sized to the viewport. */
+.wall-label{position:absolute;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;max-width:min(420px,calc(100% - 24px));overflow:hidden;text-overflow:ellipsis;border:1px solid #ffffff25;background:#1b292df2;border-radius:8px;padding:7px 11px;color:#eef3ef;font-size:11px;box-shadow:0 4px 15px #0003}
+.wall-label b{font-weight:600}.wall-label small{color:#a5b5ae;font-size:10px;margin-left:8px}
+/* The Designs view's list (static/designs-view.js): beside the designs section of the wall, above the dock; current
+   designs first, then the folded Previous designs with Restore. Folded, only its header shows. */
+.designs-list{position:absolute;top:16px;right:16px;bottom:128px;width:min(340px,40%);z-index:6;display:flex;flex-direction:column;border:1px solid #ffffff1f;border-radius:12px;background:#1b292d;box-shadow:0 10px 30px #0005;color:var(--ink);font-size:12px;overflow:hidden}
+.designs-list[hidden]{display:none}
+.designs-list.folded{bottom:auto;width:auto;max-width:min(340px,calc(100% - 32px))}
+.designs-list .dl-fold{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:0;padding:11px 14px;text-align:left;background:#ffffff08}
+.designs-list .dl-fold b{font-size:13px;font-weight:650}.designs-list .dl-count{color:var(--muted);font-size:11px;flex:1}.designs-list .dl-chevron{font-size:16px;color:var(--muted)}
+.designs-list .dl-body{flex:1;min-height:0;overflow:auto;padding:6px 10px 12px}
+.designs-list ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.designs-list .dl-open{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;border:0;border-radius:8px;padding:8px 9px;text-align:left}
+.designs-list .dl-line{display:flex;align-items:center;gap:8px;min-width:0}
+.designs-list .dl-title{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.designs-list .wall-mark{padding:3px 8px;font-size:10px;flex:none}
+.designs-list small{color:var(--muted);font-size:10.5px;overflow-wrap:anywhere}
+.designs-list .dl-empty,.designs-list .dl-hint{margin:6px 9px;color:var(--muted);font-size:11px;line-height:1.45}
+.designs-list .dl-previous{display:block;min-height:0;margin-top:10px;border:0;border-top:1px solid #ffffff14;border-radius:0;background:none;overflow:visible;padding-top:6px}
+.designs-list .dl-previous summary{display:flex;align-items:center;cursor:pointer;padding:8px 9px;font-size:12px;font-weight:650;color:#d6e0dc;background:none;border-radius:8px}
+.designs-list .dl-previous summary:hover{background:#ffffff0a}
+.designs-list .dl-previous summary::after{content:'⌄';margin-left:auto;color:var(--muted)}.designs-list .dl-previous[open] summary::after{transform:rotate(180deg)}
+.designs-list .dl-prev{position:relative;padding:8px 9px 9px;border-radius:8px;background:#ffffff06;display:flex;flex-direction:column;gap:4px}
+.designs-list .dl-status{flex:none;font-size:10px;font-weight:650;letter-spacing:.3px;padding:3px 8px;border-radius:999px;background:#ffffff12;color:#cfd8d4}
+.designs-list .dl-status.superseded{background:#2e3a45;color:#b9cbe0}.designs-list .dl-status.retired{background:#3a3428;color:#e3cf9f}.designs-list .dl-status.rejected{background:#4a2b2b;color:#f2b3a8}
+.designs-list .dl-reason{margin:0;font-size:11.5px;line-height:1.45;color:#dfe7e2;overflow-wrap:anywhere}
+.designs-list .dl-restore{align-self:flex-start;margin-top:2px;padding:5px 12px;font-size:11px;border-color:#ffffff2a}
+.designs-list .dl-restore:hover{background:var(--accent);color:#213128;border-color:var(--accent)}
+@media(max-width:760px){.designs-list{top:16px;right:16px;left:16px;width:auto;bottom:120px}.designs-list.folded{left:auto}}
+#modal.wall-modal{width:min(1500px,calc(100vw - 48px));max-width:none;height:calc(100dvh - 48px);max-height:none}
+#modal.wall-modal[open]{display:flex;flex-direction:column}
+#modal.wall-modal #modal-body{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 26px 20px}
+.wall-detail{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.wall-detail-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:12px;color:var(--muted)}
+.wall-mark{font-size:11px;font-weight:650;letter-spacing:.3px;padding:5px 11px;border-radius:999px;background:#ffffff10;color:#d6e0dc}
+.wall-mark.good{background:#2c4a33;color:#c5e8b2}.wall-mark.warn{background:#4d3a1c;color:#f3cf8c}.wall-mark.draft{background:#26384a;color:#bcd2ea}
+.wall-detail-source{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:#b7c8c3}
+.wall-detail-count{margin-left:auto}
+.wall-detail-tab{color:var(--accent);font-size:12px}
+.wall-detail-note{margin:0;font-size:12px}
+.wall-detail-diagram{flex:1;min-height:0;margin:0;padding:28px;border-radius:12px;background:#fbf9f3;display:flex;align-items:center;justify-content:center;overflow:auto}
+.wall-detail-diagram svg{width:100%;height:100%;max-width:none!important}
+.wall-detail-diagram.failed{display:block;padding:0;background:transparent}
+.wall-detail-diagram .md-diagram-error pre{margin:6px 0 0;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.wall-detail-frame{flex:1;min-height:0;width:100%;border:0;border-radius:10px;background:#fff}
+.wall-detail-image{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#fbf9f3;border-radius:12px;padding:20px;overflow:auto}
+.wall-detail-image img{max-width:100%;max-height:100%;object-fit:contain}
+/* A page being captured for its print on the wall: in the viewport (so its scripts run as usual) beneath the office. */
+.wall-capture{position:fixed;left:0;top:0;border:0;opacity:0;pointer-events:none;z-index:-1}
+.wall-detail-doc{flex:1;min-height:0;overflow:auto;background:#fbf9f3;color:#1f2d2b;border-radius:12px;padding:26px clamp(20px,6vw,90px) 36px;font-size:14px;line-height:1.65}
+.wall-detail-doc h1{font-size:1.6em;margin-top:0}.wall-detail-doc h2{font-size:1.3em;padding-bottom:4px;border-bottom:1px solid #d9d4c4}.wall-detail-doc code{background:#ece7d8;padding:0 4px;border-radius:4px}.wall-detail-doc a{color:#2f5d50}
+.wall-detail-doc table{border-collapse:collapse}.wall-detail-doc th,.wall-detail-doc td{border:1px solid #d9d4c4;padding:4px 8px}
+.wall-detail-views{display:flex;gap:6px;flex-wrap:wrap}.wall-detail-views button{font-size:11px;padding:6px 10px}.wall-detail-views button.active{background:#dce7d9;color:#28392c}
+.wall-detail .actions{margin-top:0}
+/* The office's architecture steps read in the room like check-ins: an accented note with its task. */
+#room-chat .feed-item.architecture{padding-top:10px}#room-chat .feed-item.architecture .msg{border-left:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:0 8px 8px 0;padding:8px 10px}
+/* No power (state.power.dark): the backup power unit's readout over the unit, the status card's outage version, the
+   pulsing dock entry and the dead workstation screen. An emergency readout: dark panel, amber monospace text. */
+.backup-panel{position:absolute;transform:translate(-50%,-100%);width:min(310px,calc(100% - 24px));box-sizing:border-box;pointer-events:auto;z-index:6;padding:12px 14px 10px;border:1px solid #e0912f99;border-radius:10px;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px),#120d08f2;box-shadow:0 0 0 1px #000a,0 0 28px #ff8a2a2e,0 12px 30px #000b;color:#ffb85c;font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.backup-panel::after{content:'';position:absolute;left:50%;bottom:-7px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:#120d08;border-right:1px solid #e0912f99;border-bottom:1px solid #e0912f99}
+.backup-panel h3{display:flex;align-items:center;gap:8px;margin:0 0 7px;font:700 11.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#ffc46e}
+.backup-panel p{margin:0 0 6px;overflow-wrap:anywhere}.backup-panel p:empty{display:none}
+.backup-panel .bp-reason{color:#ffd08a}.backup-panel .bp-meta,.backup-panel .bp-affected{font-size:10.5px;color:#d29a4f}
+.bp-led{width:8px;height:8px;flex-shrink:0;border-radius:50%;background:#ffab3d;box-shadow:0 0 9px #ffab3d;animation:bp-blink 1.1s steps(1,end) infinite}
+@keyframes bp-blink{50%{background:#5a3a10;box-shadow:none}}
+.bp-actions{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 2px}
+.bp-actions button{font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;padding:7px 10px;border:1px solid #e0912f;border-radius:6px;background:#2a1b0c;color:#ffcf8a}
+.bp-actions button:hover{background:#3a2611}.bp-actions button.bp-primary{background:#e0912f;color:#1a1006}.bp-actions button.bp-primary:hover{background:#f0a443}
+.bp-actions button:disabled{opacity:.7;cursor:progress}
+.bp-result{margin:6px 0 0;font-size:10.5px;color:#ffcf8a}.bp-result:empty{display:none}.bp-result[data-tone="ok"]{color:#c4e5a9}.bp-result[data-tone="error"]{color:#ff9d84}
+/* The status card is one line that brings the backup unit (and its two actions) into view. */
+.power-status{display:flex;max-width:620px;margin-top:16px;pointer-events:auto}
+.power-status[hidden]{display:none}
+.power-status .ps-open{display:flex;gap:10px;align-items:center;max-width:100%;padding:10px 15px;border:1px solid #e0912f;border-radius:12px;background:#1a130be8;color:#ffd08a;box-shadow:0 0 24px #ff8a2a22;font:inherit;text-align:left;cursor:pointer}
+.power-status .ps-open:hover{background:#2a1b0c}.power-status .ps-open:focus-visible{outline:2px solid #ffb24d;outline-offset:2px}
+.power-status b{font-size:13px;font-weight:600;color:#ffc46e}
+.power-status .activity-indicator{background:#ffab3d;box-shadow:0 0 12px #ffab3d99;animation:bp-blink 1.1s steps(1,end) infinite}
+.scene-heading .project-activity[hidden]{display:none}
+.view-tools #power-view{color:#ffcf8a;background:#4a300f;box-shadow:inset 0 0 0 1px #e0912f;animation:power-pulse 1.6s ease-in-out infinite}
+.view-tools #power-view[hidden]{display:none}
+@keyframes power-pulse{50%{background:#8a5414;box-shadow:inset 0 0 0 1px #ffb24d,0 0 16px #ff9a3a88}}
+#world.power-dark .agent-card{filter:brightness(.78) saturate(.8)}
+#workstation-session.no-power>:not(.session-header):not(.power-screen){display:none!important}
+#workstation-session .power-screen{flex:1;min-height:0;margin-top:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:8px;background:radial-gradient(ellipse at 50% 45%,#0b1114,#030506 70%);color:#56636a;text-align:center}
+#workstation-session .power-screen b{font:700 22px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.35em;text-transform:uppercase;color:#6d7b80}
+#workstation-session .power-screen span{max-width:46ch;font-size:12px}
+/* Low power: the open workstation stays on, dim and unsteady. */
+#workstation-session.low-power>:not(.session-header){filter:brightness(.62) saturate(.7);animation:low-power-flicker 3.4s steps(1,end) infinite}
+@keyframes low-power-flicker{0%{opacity:1}7%{opacity:.82}9%{opacity:1}43%{opacity:.9}45%{opacity:1}71%{opacity:.78}72%{opacity:1}}
+#world.power-low .agent-card{filter:brightness(.9) saturate(.9)}
+/* A closed room: one line over the room, with Reopen; the office overview lists closed rooms under a toggle. */
+.room-closed{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:14px;padding:8px 10px 8px 16px;border:1px solid #ffffff2e;border-radius:10px;background:#1b292df2;box-shadow:0 6px 20px #0006;color:#e4ece6;font-size:13px;white-space:nowrap}
+.room-closed[hidden]{display:none}.room-closed button{padding:6px 12px;font-size:12px}
+.office-closed{position:absolute;top:24px;left:24px;z-index:5;max-width:min(360px,calc(100% - 48px))}.office-closed[hidden]{display:none}
+.closed-rooms{border:1px solid #ffffff1f;border-radius:10px;background:#1b292de8;color:#d7e4db;font-size:12px}
+.closed-rooms summary{cursor:pointer;padding:9px 12px;font-size:12px;color:#c9d9cf;list-style-position:inside}
+.closed-rooms ul{list-style:none;margin:0;padding:0 8px 8px;display:grid;gap:6px}
+.closed-rooms li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 8px;border-radius:8px;background:#ffffff08}
+.closed-rooms li span{display:flex;flex-direction:column;min-width:0}.closed-rooms li strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.closed-rooms li small{font-size:10px;color:#9fb3ab}
+.closed-rooms li button{padding:5px 10px;font-size:11px}
+@media(prefers-reduced-motion:reduce){#workstation-session.low-power>:not(.session-header){animation:none}}
+@media(prefers-reduced-motion:reduce){.bp-led,.power-status .activity-indicator,.view-tools #power-view{animation:none}}
+.room-label{display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.2}.room-label .room-title{font-weight:600}.room-label .room-line{font-size:11px;color:#9fb0ad}.room-label .room-attention{color:#f0cf7a;font-weight:600}.room-label.needs-you{border-color:#e6ad66aa;box-shadow:0 0 0 3px #e6ad6622,0 4px 15px #0005}
+.room-label .room-line{display:inline-flex;align-items:center;gap:5px}.room-label .room-icon{vertical-align:-2px;margin-right:3px;opacity:.9}.room-label .room-icon.working{color:#b9d6a3}.room-label .room-icon.done{color:#9fd49f}.room-label .room-icon.issue{color:#e6ad66}.room-label .room-attention{display:inline-flex;align-items:center;gap:4px}.room-label .room-icon.hand{color:#f0cf7a}
+/* The task board's column list (board-panel.js): beside the board, on the side away from the column clicked. */
+.board-column{position:absolute;top:20px;right:16px;z-index:6;width:min(340px,calc(100% - 32px));max-height:calc(100% - 150px);display:flex;flex-direction:column;background:#1b292df5;border:1px solid #ffffff25;border-radius:12px;box-shadow:0 10px 30px #0005;color:#eef3ef;font-size:12px;overflow:hidden}
+.board-column[hidden]{display:none}.board-column.left{right:auto;left:16px}
+.board-column-head{display:flex;align-items:baseline;gap:10px;padding:10px 8px 10px 14px;border-bottom:1px solid #ffffff14}
+.board-column h2{margin:0;font-size:13px;font-weight:650;letter-spacing:.02em}
+.board-column-count{color:#a5b5ae;font-size:11px}
+.board-column-close{margin-left:auto;align-self:center;border:0;background:transparent;color:#cdd8d3;font-size:18px;line-height:1;padding:3px 8px;border-radius:6px;cursor:pointer}
+.board-column-close:hover,.board-column-close:focus-visible{background:#ffffff14}
+.board-column-list{list-style:none;margin:0;padding:6px;overflow:auto;min-height:0}
+.board-column-list button{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:7px 8px;border-radius:8px;cursor:pointer;font:inherit}
+.board-column-list button:hover,.board-column-list button:focus-visible{background:#ffffff10}
+.bc-line{display:flex;gap:7px;align-items:baseline;min-width:0}
+.bc-id{color:#a5b5ae;font-variant-numeric:tabular-nums;flex:none}
+.bc-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc-meta{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;margin-top:4px;color:#a5b5ae;font-size:11px}
+.bc-owner{color:#dfe8e3;display:inline-flex;align-items:center;gap:5px}.bc-owner::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--owner)}
+.bc-state{padding:1px 7px;border-radius:999px;background:#ffffff12;color:#d6e0dc;font-size:10px;font-weight:600}
+.bc-state[data-state=todo]{background:#26384a;color:#bcd2ea}.bc-state[data-state=ongoing]{background:#4a4224;color:#f2d98d}.bc-state[data-state=review]{background:#3b2f4d;color:#d6c4f2}.bc-state[data-state=done]{background:#2c4a33;color:#c5e8b2}.bc-state[data-state=cancelled]{background:#3a3a3a;color:#bdbdbd}
+.bc-dep{margin-left:3px}.bc-dep.done{color:#a9d495}.bc-dep.cancelled{color:#8d9792;text-decoration:line-through}.bc-dep.open{color:#f0cf7a}
+.board-column .hint{margin:0;padding:14px;color:#a5b5ae}
+
+/* Compact room controls: agent count, room clock, pending hand and pause/resume. */
+.room-label{box-sizing:border-box;min-width:0;max-width:none;width:max-content;padding:5px 8px!important;gap:0;font-size:11px;line-height:18px;text-align:left;overflow:visible;white-space:nowrap!important}
+.room-label.pausable{padding-right:36px!important}
+.room-label .room-title,.room-label .room-line{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.room-label .room-metrics{display:flex;align-items:center;gap:9px}
+.room-label .room-metrics>span{display:inline-flex;align-items:center;gap:4px}
+.room-label .room-metrics b{font-weight:500;font-variant-numeric:tabular-nums}
+.room-label .room-metrics svg{flex:none;margin:0}
+.room-pause{width:24px;height:24px}
+.room-pause svg{width:12px;height:12px}
+.room-hover-name{position:absolute;pointer-events:none;z-index:7;max-width:min(300px,calc(100% - 8px));padding:7px 10px;border:1px solid #b9d6a366;border-radius:7px;background:#14252bf5;color:#edf2e9;font-size:12px;line-height:1.4;overflow-wrap:anywhere;box-shadow:0 4px 15px #0005}
+.room-hover-name[hidden]{display:none}
+.room-network-option{display:flex;align-items:center;gap:8px}
+.room-network-option input{width:auto}
+
+/* The office overview shows rooms; the selected room's heading returns on entry. */
+#world.office-overview .scene-heading{visibility:hidden;pointer-events:none}
+/* Keep the room dock above speech cards when a narrow wall view projects them over navigation. */
+.view-tools{z-index:3}
+#world.office-overview .view-tools{display:none}
+
+.office-navigation{position:absolute;top:16px;left:16px;z-index:8;display:none;align-items:center;gap:6px;max-width:calc(100% - 32px);padding:7px;background:#17282ff2;border:1px solid #b9d6a333;border-radius:12px;box-shadow:0 5px 20px #0003}
+.office-overview .office-navigation{display:flex}
+.office-navigation label{display:flex;gap:7px;align-items:center;padding-left:6px;font-size:11px;color:#b9cabb;min-width:0}
+.office-navigation select{width:150px;margin:0;font-size:11px;padding:7px}
+.office-navigation button{padding:8px;font-size:11px;white-space:nowrap}
+.office-overview .room-opacity-control{top:72px;right:16px;bottom:auto}
+.office-overview #couch-view{display:none}
+.office-overview .office-closed{top:118px}
+#couch-seat-view{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:9px 13px;background:#17282ff2;border:1px solid #b9d6a366;border-radius:10px;font-size:12px;white-space:nowrap;z-index:9}
+#couch-seat-view button{padding:6px 10px}
+.reception-intro{display:flex;align-items:center;gap:18px}
+.reception-intro>span{font-size:40px;color:#b9d6a3}
+.directory-room{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px;border:1px solid #ffffff18;border-radius:10px;margin:10px 0;background:#ffffff03}
+.directory-room small,.archive-record small{color:#a8bda7;font-size:11px}
+.directory-room h3{margin:5px 0;font-size:16px}
+.directory-room p{font-size:12px;margin:5px 0}
+.directory-room>div:last-child{display:flex;gap:6px;flex-shrink:0}
+.directory-room button{font-size:11px;padding:8px}
+.archive-record{border-left:2px solid #b9d6a355;padding:12px 15px;margin:10px 0;background:#ffffff03;overflow-wrap:anywhere}
+.archive-record p{font-size:13px}
+.archive-totals{color:#b9d6a3;padding:10px 0;font-size:12px}
+.floor-editor{border-bottom:1px solid #ffffff20;padding:14px 0 24px;margin:0 0 20px}
+.floor-editor [role=status],#add-office-floor [role=status]{font-size:12px;margin-left:12px;color:#b9d6a3}
+@media(max-width:760px){.office-navigation{top:10px;left:10px;max-width:calc(100% - 20px);gap:3px;padding:5px}.office-navigation select{width:110px}.office-navigation label{font-size:0}.office-navigation button{font-size:10px;padding:7px 5px}.office-overview .room-opacity-control{top:65px;right:10px}.directory-room{display:block}.directory-room>div:last-child{margin-top:12px}#couch-seat-view{font-size:10px;bottom:150px}}
+
+.office-overview .room-opacity-control{display:none}
+
+.office-attention{margin-left:6px;color:#f0cf7a;font-weight:650}
+.office-walk .room-label,.office-walk .room-pause,.office-walk .room-tooltip,.office-walk .room-opacity-control{display:none!important}
+.room-power-issue{color:#ffb558;font-weight:700}.room-label.inferencer-down{border-color:#e4974a!important}
+.floor-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.floor-stats>div{padding:16px;background:#263b3a;border-radius:10px;color:#bbccc5}.floor-stats b{display:block;font-size:28px;color:#e9f1e4;margin-bottom:5px}.floor-controls{display:flex;gap:10px;flex-wrap:wrap}
+.floor-periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.floor-periods>div{padding:14px;background:#304a40;border-radius:9px}.floor-periods b,.floor-periods span{display:block}.floor-periods span{margin-top:7px;color:#c2d3c7;font-size:12px}.floor-controls button{background:#405f59;border-color:#8eb5a0;color:#f0f6e9}.floor-controls button:hover,.floor-controls button:focus-visible{background:#638c75;border-color:#d1e9cd}
+.floor-controls button{display:flex;align-items:center;gap:12px;text-align:left;min-height:62px}.floor-controls button>span:first-child{font-size:22px;line-height:1}.floor-controls button b,.floor-controls button small{display:block}.floor-controls button small{font-size:11px;opacity:.8;margin-top:4px}.floor-controls .floor-activate-all{background:#832d34;border-color:#d9797d}.floor-controls .floor-activate-all:hover,.floor-controls .floor-activate-all:focus-visible{background:#a63c43;border-color:#ffc4c5}
+.lift-floor-list{display:grid;gap:12px}.lift-floor-list button{display:flex;align-items:center;text-align:left;gap:18px;padding:16px}.lift-floor-list b{font-size:26px;color:#b9d6a3}.lift-floor-list small{display:block;margin-top:5px;color:#9eb5aa}.lift-floor-list [aria-current]{border-color:#b9d6a3}
+@media(max-width:900px){.office-navigation{flex-wrap:wrap}.office-navigation button{padding:6px;font-size:10px}.office-navigation select{width:100px}.floor-stats{grid-template-columns:repeat(2,1fr)}}
+.commission-location{padding:18px 20px;margin:0 0 22px;border:1px solid #cbbd8466;border-radius:12px;background:linear-gradient(125deg,#36544855,#203a3422)}
+.commission-location .field{margin:0}.commission-location p{margin:12px 0 0;font-size:13px;line-height:1.6;color:#b6c9bd}.commission-location p.has-specialty{color:#e0d3a9}
+.concierge-heading{display:flex;align-items:flex-start;gap:16px}.concierge-heading>div>b{font-size:18px}.concierge-heading p{color:#b5c9bd;line-height:1.6;margin:8px 0 14px}.concierge-heading>button{flex-shrink:0;font-size:11px}
+#concierge-log{max-height:350px;overflow-y:auto;display:grid;gap:12px}.concierge-message{padding:14px 16px;background:#ffffff06;border-left:3px solid #a5c58b;border-radius:5px}.concierge-message.from-customer{margin-left:24px;border-color:#779fb4;background:#779fb411}.concierge-message>small{display:block;color:#adc4b2;font-weight:650;font-size:11px}.concierge-message .rich-text>:last-child{margin-bottom:0}
+#concierge-form{display:flex;gap:12px;align-items:flex-end}#concierge-form .field{flex:1;margin:0}#concierge-form textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical}#concierge-form>button{margin-bottom:2px;min-height:42px}.concierge-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.concierge-examples button{font-size:11px;padding:7px 10px}
+#concierge-status{min-height:1.4em;margin:10px 0;color:#b8ccab}.concierge-error,.concierge-failed{color:#efb18f!important}.reception-directory{margin-top:24px;border-top:1px solid #ffffff20;padding-top:16px}.reception-directory>summary{cursor:pointer;margin-bottom:14px}
+#concierge-sources details{margin-top:12px}#concierge-sources summary{cursor:pointer;color:#b5c9bd;font-size:12px}.concierge-source{display:flex;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff12}.concierge-source>span{flex:1;min-width:0}.concierge-source small{display:block;margin-top:4px;color:#a4bbb0}.concierge-source button{font-size:11px}
+@media(max-width:600px){.concierge-heading{flex-wrap:wrap}#concierge-form{align-items:stretch;flex-direction:column}.concierge-source{flex-wrap:wrap}.concierge-source>span{flex-basis:100%}}

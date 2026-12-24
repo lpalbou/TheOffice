@@ -1,0 +1,7 @@
+#delivery-dashboard{padding:14px 16px;flex:1;min-height:0;overflow:auto;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#delivery-dashboard p{margin:0 0 12px}#delivery-dashboard .delivery-owner{font-size:11px;color:var(--muted);letter-spacing:.04em}
+.delivery-milestone{padding:12px;border-left:3px solid #b7cf9b;background:#b7cf9b0b;margin-bottom:14px}.delivery-milestone p{margin:5px 0 0!important}
+#delivery-dashboard h3{font-size:12px;margin:16px 0 8px}.delivery-tasks{padding:0;list-style:none}.delivery-tasks li{margin:6px 0}
+.delivery-tasks button{text-align:left;display:grid;gap:4px;width:100%;padding:10px;white-space:normal}.delivery-tasks small{font-size:11px;color:var(--muted)}.delivery-tasks span{font-size:12px}
+.delivery-blocker{color:#edc475}#delivery-dashboard details{display:block;flex:none;min-height:0;margin:10px 0}#delivery-dashboard details summary{padding:8px;font-size:12px}#delivery-dashboard details ul{padding:0 12px 0 24px}
+.delivery-graph{font-size:.85em;color:#aab8ad}.delivery-graph button{color:inherit;text-decoration:underline;background:none;border:0;cursor:pointer}
