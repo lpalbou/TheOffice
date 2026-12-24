@@ -5,7 +5,7 @@ AbstractOffice runs a five-agent team per project in a local 3D office. This bac
 ## Counts
 | State | Items |
 |---|---|
-| Planned | 15 (0100, 0110, 0120, 0130, 0140, 0353, 0362, 0363, 0380–0385: the tools of 22 December, 0380 and 0381 validated live; 0386: the write-policy hook, waiting on AbstractRuntime 1605) |
+| Planned | 16 (0100, 0110, 0120, 0130, 0140, 0353, 0362, 0363, 0380–0385: the tools of 22 December, 0380 and 0381 validated live; 0386: the write-policy hook, waiting on AbstractRuntime 1605; 0387: an image connection of its own for the art station) |
 | Proposed | 23 (0210–0280, 0364–0378) |
 | Completed | 33 (0010, 0020, 0030, 0040, 0050, 0060, 0070, 0080, 0090, 0095, 0150, 0160, 0170, 0180, 0190, 0200, 0290, 0300, 0310, 0320, 0330, 0340, 0350, 0351, 0352, 0354, 0355, 0356–0361) |
 | Deprecated | 1 (0379) |
