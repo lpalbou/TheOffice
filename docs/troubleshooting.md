@@ -52,7 +52,7 @@ The office refuses plans that do not follow the path (a round of repairs alone b
 
 ## Slow turns on a local model
 
-Throughput is the endpoint's. With three simultaneous calls every seat keeps moving; with four each gets a slower turn; with one the room serializes. Prefer three slots and a token cap that admits them (see above), medium reasoning for the builders, and a model whose window holds the task. The footer and Room settings show tokens in and out per seat, so a seat that burns the budget is visible.
+Throughput is the endpoint's, and the office's calls are long on both sides: tens of thousands of prompt tokens, and hundreds to thousands of generated tokens when reasoning is on. On most local servers prefill is serialized, so more simultaneous calls do not shorten it; generation is batched, up to the point where the server's batched or speculative decoding degrades. Measure the server's total generation rate at one, two and three simultaneous calls from its own log and keep the number that gives the highest total: on one Apple-silicon server with a 57 GB model it was two (a third call in flight halved every call's rate). Set the token cap to hold that many of the room's largest calls (see above), and give the builders a model whose window holds the task. The footer and Room settings show tokens in and out per seat, so a seat that burns the budget is visible.
 
 ## The disk fills up
 

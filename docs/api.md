@@ -95,9 +95,9 @@ curl -s -X POST http://127.0.0.1:8780/api/project -H 'Content-Type: application/
 curl -s -X POST http://127.0.0.1:8780/api/agent -H 'Content-Type: application/json' \
   -d '{"project_id":"<room id>","agent":"Linus","endpoint_id":"<endpoint id>","model":"<model>","reasoning":"medium"}'
 
-# three simultaneous calls on an endpoint, 180,000 input tokens in flight together
+# two simultaneous calls on an endpoint, 200,000 input tokens in flight together
 curl -s -X POST http://127.0.0.1:8780/api/endpoint -H 'Content-Type: application/json' \
-  -d '{"id":"<endpoint id>","max_concurrent_requests":3,"max_concurrent_input_tokens":180000}'
+  -d '{"id":"<endpoint id>","max_concurrent_requests":2,"max_concurrent_input_tokens":200000}'
 
 # pause the room before a restart
 curl -s -X POST http://127.0.0.1:8780/api/project -H 'Content-Type: application/json' \

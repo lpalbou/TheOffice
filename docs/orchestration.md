@@ -260,7 +260,7 @@ The approach has a clear profile. It is a good fit for complete products that mu
 - **The manager is a serial point.** Plans, check-ins and diagnoses go through Theo; an open question to the customer holds new starts.
 - **Instruments measure, they do not taste.** The eye counts motion and the ear measures loudness; whether the scene is beautiful is the delegate's judgment from pictures, and the owner's at acceptance.
 - **A local, single-owner system.** The office binds to loopback, previews run on loopback ports, and isolation between rooms is a working boundary, not hostile-tenant isolation. Build steps and server-backed applications are not previewed yet.
-- **Concurrency is the endpoint's.** Throughput is set by the simultaneous-call and token limits the endpoint can serve; a local model serving three or four seats at once gives each a slower turn.
+- **Concurrency is the endpoint's.** Throughput is set by what the server can batch; a local model serving several seats at once gives each a slower turn, and past the server's batching sweet spot the total falls too. The limit is measured per server, not chosen.
 
 ### Compared with other paradigms
 

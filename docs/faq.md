@@ -40,7 +40,7 @@ The default road of a new room: discovery, a proposal judged twice, a roadmap, a
 
 ## How many rooms can run at once, and how many calls?
 
-As many rooms as you open; they share a worker pool and each endpoint's queue. Each endpoint has two live limits, simultaneous calls and in-flight input tokens. On a local model, three simultaneous calls keep every seat moving; four give each a slower turn. See [Configuration](configuration.md#input-and-memory-budgets) and [Troubleshooting](troubleshooting.md#runs-queue-for-an-endpoint-and-never-start).
+As many rooms as you open; they share a worker pool and each endpoint's queue. Each endpoint has two live limits, simultaneous calls and in-flight input tokens. The right number of simultaneous calls is the server's, not the office's: measure its total generation rate at one, two and three calls and keep the highest. On one Apple-silicon server with a 57 GB model, two calls gave the highest total and a third slowed every call. See [Troubleshooting](troubleshooting.md#slow-turns-on-a-local-model) and [Configuration](configuration.md#input-and-memory-budgets).
 
 ## Why did the room go dark, or fall asleep?
 

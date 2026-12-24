@@ -36,7 +36,7 @@ Open **Connections** (the network icon in the header), **Add an endpoint**, and 
 
 ![Connections: the room's model and each seat's own endpoint, model and reasoning](images/connections.jpg)
 
-Two limits on each endpoint matter for throughput: **Simultaneous model calls** (how many runs may call the endpoint at once) and the in-flight input-token cap. A call reserves its input tokens plus an output headroom before it starts; set the cap to at least two of the largest calls you expect, or leave it blank for endpoint-managed concurrency. See [Configuration](configuration.md#input-and-memory-budgets).
+Two limits on each endpoint matter for throughput: **Simultaneous model calls** (how many runs may call the endpoint at once) and the in-flight input-token cap. A call reserves its input tokens plus an output headroom before it starts; set the cap to hold as many of the largest calls as you allow at once (a room's calls run up to about 100,000 tokens), or leave it blank for endpoint-managed concurrency. The number of simultaneous calls that gives the most work per hour is the server's own: see [Troubleshooting](troubleshooting.md#slow-turns-on-a-local-model). See [Configuration](configuration.md#input-and-memory-budgets).
 
 Alternatively, set `OFFICE_BASE_URL`, `OFFICE_MODEL` and `OFFICE_API_KEY` in the server's environment before starting. Keys are stored in `.endpoint-keys.json` beside the rooms, never in the room files.
 

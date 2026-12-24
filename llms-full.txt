@@ -189,7 +189,7 @@ Open **Connections** (the network icon in the header), **Add an endpoint**, and 
 
 ![Connections: the room's model and each seat's own endpoint, model and reasoning](images/connections.jpg)
 
-Two limits on each endpoint matter for throughput: **Simultaneous model calls** (how many runs may call the endpoint at once) and the in-flight input-token cap. A call reserves its input tokens plus an output headroom before it starts; set the cap to at least two of the largest calls you expect, or leave it blank for endpoint-managed concurrency. See [Configuration](configuration.md#input-and-memory-budgets).
+Two limits on each endpoint matter for throughput: **Simultaneous model calls** (how many runs may call the endpoint at once) and the in-flight input-token cap. A call reserves its input tokens plus an output headroom before it starts; set the cap to hold as many of the largest calls as you allow at once (a room's calls run up to about 100,000 tokens), or leave it blank for endpoint-managed concurrency. The number of simultaneous calls that gives the most work per hour is the server's own: see [Troubleshooting](troubleshooting.md#slow-turns-on-a-local-model). See [Configuration](configuration.md#input-and-memory-budgets).
 
 Alternatively, set `OFFICE_BASE_URL`, `OFFICE_MODEL` and `OFFICE_API_KEY` in the server's environment before starting. Keys are stored in `.endpoint-keys.json` beside the rooms, never in the room files.
 
@@ -491,7 +491,7 @@ The approach has a clear profile. It is a good fit for complete products that mu
 - **The manager is a serial point.** Plans, check-ins and diagnoses go through Theo; an open question to the customer holds new starts.
 - **Instruments measure, they do not taste.** The eye counts motion and the ear measures loudness; whether the scene is beautiful is the delegate's judgment from pictures, and the owner's at acceptance.
 - **A local, single-owner system.** The office binds to loopback, previews run on loopback ports, and isolation between rooms is a working boundary, not hostile-tenant isolation. Build steps and server-backed applications are not previewed yet.
-- **Concurrency is the endpoint's.** Throughput is set by the simultaneous-call and token limits the endpoint can serve; a local model serving three or four seats at once gives each a slower turn.
+- **Concurrency is the endpoint's.** Throughput is set by what the server can batch; a local model serving several seats at once gives each a slower turn, and past the server's batching sweet spot the total falls too. The limit is measured per server, not chosen.
 
 ### Compared with other paradigms
 
@@ -806,9 +806,9 @@ curl -s -X POST http://127.0.0.1:8780/api/project -H 'Content-Type: application/
 curl -s -X POST http://127.0.0.1:8780/api/agent -H 'Content-Type: application/json' \
   -d '{"project_id":"<room id>","agent":"Linus","endpoint_id":"<endpoint id>","model":"<model>","reasoning":"medium"}'
 
-# three simultaneous calls on an endpoint, 180,000 input tokens in flight together
+# two simultaneous calls on an endpoint, 200,000 input tokens in flight together
 curl -s -X POST http://127.0.0.1:8780/api/endpoint -H 'Content-Type: application/json' \
-  -d '{"id":"<endpoint id>","max_concurrent_requests":3,"max_concurrent_input_tokens":180000}'
+  -d '{"id":"<endpoint id>","max_concurrent_requests":2,"max_concurrent_input_tokens":200000}'
 
 # pause the room before a restart
 curl -s -X POST http://127.0.0.1:8780/api/project -H 'Content-Type: application/json' \
@@ -883,7 +883,7 @@ The default road of a new room: discovery, a proposal judged twice, a roadmap, a
 
 ## How many rooms can run at once, and how many calls?
 
-As many rooms as you open; they share a worker pool and each endpoint's queue. Each endpoint has two live limits, simultaneous calls and in-flight input tokens. On a local model, three simultaneous calls keep every seat moving; four give each a slower turn. See [Configuration](configuration.md#input-and-memory-budgets) and [Troubleshooting](troubleshooting.md#runs-queue-for-an-endpoint-and-never-start).
+As many rooms as you open; they share a worker pool and each endpoint's queue. Each endpoint has two live limits, simultaneous calls and in-flight input tokens. The right number of simultaneous calls is the server's, not the office's: measure its total generation rate at one, two and three calls and keep the highest. On one Apple-silicon server with a 57 GB model, two calls gave the highest total and a third slowed every call. See [Troubleshooting](troubleshooting.md#slow-turns-on-a-local-model) and [Configuration](configuration.md#input-and-memory-budgets).
 
 ## Why did the room go dark, or fall asleep?
 
@@ -973,7 +973,7 @@ The office refuses plans that do not follow the path (a round of repairs alone b
 
 ## Slow turns on a local model
 
-Throughput is the endpoint's. With three simultaneous calls every seat keeps moving; with four each gets a slower turn; with one the room serializes. Prefer three slots and a token cap that admits them (see above), medium reasoning for the builders, and a model whose window holds the task. The footer and Room settings show tokens in and out per seat, so a seat that burns the budget is visible.
+Throughput is the endpoint's, and the office's calls are long on both sides: tens of thousands of prompt tokens, and hundreds to thousands of generated tokens when reasoning is on. On most local servers prefill is serialized, so more simultaneous calls do not shorten it; generation is batched, up to the point where the server's batched or speculative decoding degrades. Measure the server's total generation rate at one, two and three simultaneous calls from its own log and keep the number that gives the highest total: on one Apple-silicon server with a 57 GB model it was two (a third call in flight halved every call's rate). Set the token cap to hold that many of the room's largest calls (see above), and give the builders a model whose window holds the task. The footer and Room settings show tokens in and out per seat, so a seat that burns the budget is visible.
 
 ## The disk fills up
 
