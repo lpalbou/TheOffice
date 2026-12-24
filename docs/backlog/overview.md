@@ -1,6 +1,6 @@
-# AbstractOffice backlog overview
+# TheOffice backlog overview
 
-AbstractOffice runs a five-agent team per project in a local 3D office. This backlog is its planning memory: what was built and how it was proven, what is planned next, and what is proposed but not committed. The user-facing summary is [Project status](../status.md).
+TheOffice runs a team of six agents per project in a local 3D office. This backlog is its planning memory: what was built and how it was proven, what is planned next, and what is proposed but not committed. The user-facing summary is [Project status](../status.md).
 
 ## Counts
 | State | Items |

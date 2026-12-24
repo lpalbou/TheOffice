@@ -19,3 +19,6 @@ dist/
 
 .inference-budgets.json
 untracked/office-recovery/reed-run-3-check/
+
+# experiment folders of this machine (rooms of the lab offices)
+lab-*/
